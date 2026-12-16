@@ -5,6 +5,7 @@ import os
 import pandas as pd
 import streamlit as st
 
+from src.agent import PROVIDERS, list_candidate_models, run_agent
 from src.tools import (
     DECISIONS_FILE,
     list_invoices,
@@ -178,6 +179,10 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 .tally { display:flex; gap:10px; margin-bottom:0.9rem; flex-wrap:wrap; direction:rtl; }
 .tally .pill { font-size:0.86rem; padding:0.25rem 0.8rem; }
 
+/* ── Agent box ── */
+.agent-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:0.6rem; direction:rtl; }
+.agent-chip { background:var(--accent-bg); color:var(--accent); font-size:0.78rem; font-weight:600; padding:0.18rem 0.65rem; border-radius:999px; }
+
 /* dataframe frame */
 div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
 div[data-testid="stForm"] { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); }
@@ -226,7 +231,6 @@ DISCREPANCY_ICONS = {
     "price_exceeded": "💱",
 }
 
-# which document fields to highlight, per discrepancy type and per document
 FLAGGED_FIELDS = {
     "qty_exceeded": {"invoice": {"qty_billed"}, "goods_receipt": {"qty_received"}},
     "price_exceeded": {"invoice": {"unit_price"}, "purchase_order": {"unit_price"}},
@@ -250,7 +254,6 @@ def esc(v) -> str:
 
 
 def render(markup: str) -> None:
-    """Render HTML safely: collapse whitespace so Markdown never treats it as a code block."""
     st.markdown("".join(line.strip() for line in markup.splitlines()), unsafe_allow_html=True)
 
 
@@ -269,7 +272,7 @@ def render_title() -> None:
         <div class="titlebar">
             <div>
                 <h1>התאמת חשבוניות · 3-Way Match</h1>
-                <p>בקרה דטרמיניסטית על חשבוניות ספקים מול הזמנות רכש וקבלות טובין, עם איתור חריגות ותיעוד כל החלטה.</p>
+                <p>בקרה דטרמיניסטית על חשבוניות ספקים מול הזמנות רכש וקבלות טובין, עם איתור חריגות וסוכן AI מבוסס כלים.</p>
             </div>
             <div class="stamp"><span class="dot"></span>הבקרה פעילה</div>
         </div>
@@ -427,6 +430,57 @@ def reset_filters() -> None:
     st.session_state["f_to"] = ""
 
 
+def _default_provider() -> str:
+    for p_name, cfg in PROVIDERS.items():
+        if os.getenv(cfg["env_key"]):
+            return p_name
+    return "Groq"
+
+
+def _handle_agent_prompt(prompt_text: str, provider_name: str, selected_model: str | None) -> None:
+    cleaned = (prompt_text or "").strip()
+    if not cleaned:
+        return
+
+    st.session_state.setdefault("agent_messages", [])
+    history_for_model = [
+        {"role": m["role"], "content": m["content"]}
+        for m in st.session_state["agent_messages"]
+        if m.get("role") in ("user", "assistant") and m.get("content")
+    ]
+
+    st.session_state["agent_messages"].append({"role": "user", "content": cleaned})
+
+    try:
+        result = run_agent(
+            prompt=cleaned,
+            provider_name=provider_name,
+            model_id=selected_model,
+            chat_history=history_for_model,
+        )
+        st.session_state["agent_messages"].append(
+            {
+                "role": "assistant",
+                "content": result["answer"],
+                "model_used": result.get("model_used"),
+                "provider_used": result.get("provider_used"),
+                "tool_steps": result.get("tool_steps", []),
+            }
+        )
+        if any(step.get("tool") == "record_decision" for step in result.get("tool_steps", [])):
+            st.session_state["flash"] = "הסוכן תיעד החלטה חדשה ביומן ההחלטות."
+    except Exception as e:
+        st.session_state["agent_messages"].append(
+            {
+                "role": "assistant",
+                "content": f"אירעה שגיאה בהפעלת הסוכן: {e}",
+                "model_used": selected_model or "אוטומטי",
+                "provider_used": provider_name,
+                "tool_steps": [],
+            }
+        )
+
+
 # ─────────────────────────────────────────────────────────────
 #  Page
 # ─────────────────────────────────────────────────────────────
@@ -455,7 +509,7 @@ with st.sidebar:
     with col_d2:
         to_d = st.text_input("עד תאריך", key="f_to", placeholder="YYYY-MM-DD")
 
-    st.button("איפוס פילטרים", use_container_width=True, on_click=reset_filters)
+    st.button("איפוס פילטרים", width="stretch", on_click=reset_filters)
 
 raw_list = list_invoices(
     supplier=supplier_q.strip() or None,
@@ -481,9 +535,10 @@ match_rate = (matched_inv / total_inv * 100) if total_inv else 0.0
 render_summary(total_inv, matched_inv, blocked_inv, total_val, blocked_val, match_rate)
 st.markdown("<div style='height:0.9rem'></div>", unsafe_allow_html=True)
 
-tab_queue, tab_review, tab_audit = st.tabs([
+tab_queue, tab_review, tab_agent, tab_audit = st.tabs([
     "תור חשבוניות",
     "בדיקת 3-Way Match והחלטה",
+    "סוכן AI",
     "יומן החלטות",
 ])
 
@@ -504,7 +559,7 @@ with tab_queue:
         ]
         st.dataframe(
             df[display_cols],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             height=440,
             column_config={
@@ -607,7 +662,7 @@ with tab_review:
                     )
                 with f3:
                     st.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
-                    save_btn = st.form_submit_button("שמירת החלטה", use_container_width=True, type="primary")
+                    save_btn = st.form_submit_button("שמירת החלטה", width="stretch", type="primary")
 
                 if save_btn:
                     out = json.loads(record_decision(selected_inv, decision_val, reason_val))
@@ -616,6 +671,87 @@ with tab_review:
                         st.rerun()
                     else:
                         st.error(out.get("error", "שגיאה בשמירת ההחלטה"))
+
+# ── AI Agent ──
+with tab_agent:
+    st.markdown("### 🤖 סוכן AI לבדיקת והתאמת חשבוניות")
+    st.caption("הסוכן מפעיל אוטומטית את הכלים הדטרמיניסטיים ב-`src/tools.py` לענות על שאלות ולהתאים חשבוניות להזמנות בשפה טבעית.")
+
+    ag_col1, ag_col2, ag_col3 = st.columns([1.4, 2.0, 0.9])
+    with ag_col1:
+        default_prov = _default_provider()
+        provider_options = list(PROVIDERS.keys())
+        prov_idx = provider_options.index(default_prov) if default_prov in provider_options else 0
+        agent_provider = st.selectbox("ספק מודל", options=provider_options, index=prov_idx, key="ag_provider")
+
+    with ag_col2:
+        model_choice_mode = st.selectbox(
+            "בחירת מודל",
+            options=["auto", "custom"],
+            format_func=lambda m: "בחירה אוטומטית מומלצת (עם מעבר אוטומטי ב-429)" if m == "auto" else "בחירה ידנית מרשימת המודלים",
+            key="ag_model_mode",
+        )
+        chosen_manual_model: str | None = None
+        if model_choice_mode == "custom":
+            try:
+                avail_models = list_candidate_models(agent_provider, limit=12)
+                if avail_models:
+                    chosen_manual_model = st.selectbox("מודל", options=avail_models, key="ag_manual_model")
+            except Exception as e:
+                st.warning(f"לא ניתן לטעון רשימת מודלים כעת: {e}")
+
+    with ag_col3:
+        st.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
+        if st.button("נקה שיחה", width="stretch", key="ag_clear"):
+            st.session_state["agent_messages"] = []
+            st.rerun()
+
+    st.markdown("**שאלות מוכנות לבדיקה מהירה:**")
+    q_col1, q_col2, q_col3 = st.columns(3)
+    quick_prompts = [
+        ("בדוק חשבונית INV-1001 והסבר", "בדקי את חשבונית INV-1001 מול הזמנת הרכש וקבלת הטובין והסבירי את התוצאה."),
+        ("סכם חשבוניות חסומות", "אילו חשבוניות חסומות יש במערכת, ומהן החריגות הנפוצות ביותר בהן?"),
+        ("מצא חריגות כמות ומחיר", "מצאי חשבוניות חסומות עם חריגת כמות או מחיר והציגי את המסמכים הרלוונטיים שלהן."),
+    ]
+    for btn_col, (btn_label, btn_prompt) in zip([q_col1, q_col2, q_col3], quick_prompts):
+        with btn_col:
+            if st.button(btn_label, width="stretch"):
+                _handle_agent_prompt(btn_prompt, agent_provider, chosen_manual_model)
+                st.rerun()
+
+    st.divider()
+    st.session_state.setdefault("agent_messages", [])
+
+    if not st.session_state["agent_messages"]:
+        st.info("כתבי שאלה או בקשה למטה — למשל: *\"בדקי חשבונית INV-1005 מול ההזמנה והסבירי אם יש חריגות\"*.")
+
+    for msg in st.session_state["agent_messages"]:
+        with st.chat_message(msg["role"]):
+            if msg["role"] == "assistant":
+                steps = msg.get("tool_steps") or []
+                tools_used = ", ".join(s["tool"] for s in steps) if steps else "ללא קריאת כלי"
+                render(
+                    f"""
+                    <div class="agent-meta">
+                        <span class="agent-chip">ספק: {esc(msg.get('provider_used', ''))}</span>
+                        <span class="agent-chip">מודל: {esc(msg.get('model_used', ''))}</span>
+                        <span class="agent-chip">כלים: {esc(tools_used)}</span>
+                    </div>
+                    """
+                )
+            st.markdown(msg["content"])
+
+            if msg.get("tool_steps"):
+                with st.expander(f"פירוט הפעלת כלים ({len(msg['tool_steps'])})"):
+                    for s in msg["tool_steps"]:
+                        st.markdown(f"**כלי:** `{s['tool']}`")
+                        st.code(s.get("arguments") or "{}", language="json")
+                        st.code(s.get("output") or "", language="json")
+
+    user_prompt = st.chat_input("שאלי את הסוכן על חשבוניות, הזמנות, חריגות או בקשי תיעוד החלטה...")
+    if user_prompt:
+        _handle_agent_prompt(user_prompt, agent_provider, chosen_manual_model)
+        st.rerun()
 
 # ── Audit log ──
 with tab_audit:
@@ -631,7 +767,7 @@ with tab_audit:
             )
             render(f'<div class="tally">{pills}</div>')
 
-        st.dataframe(dec_df, use_container_width=True, hide_index=True, height=400)
+        st.dataframe(dec_df, width="stretch", hide_index=True, height=400)
         st.download_button(
             label="⬇️ הורדת יומן החלטות (CSV)",
             data=dec_df.to_csv(index=False).encode("utf-8-sig"),
@@ -639,4 +775,4 @@ with tab_audit:
             mime="text/csv",
         )
     else:
-        st.info("עדיין לא נרשמו החלטות. אפשר לתעד החלטה מתוך הלשונית **בדיקת 3-Way Match והחלטה**.")
+        st.info("עדיין לא נרשמו החלטות. אפשר לתעד החלטה מתוך הלשונית **בדיקת 3-Way Match והחלטה** או דרך **סוכן AI**.")
