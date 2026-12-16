@@ -431,6 +431,8 @@ def reset_filters() -> None:
 
 
 def _default_provider() -> str:
+    if os.getenv("GROQ_API_KEY"):
+        return "Groq"
     for p_name, cfg in PROVIDERS.items():
         if os.getenv(cfg["env_key"]):
             return p_name
@@ -451,34 +453,35 @@ def _handle_agent_prompt(prompt_text: str, provider_name: str, selected_model: s
 
     st.session_state["agent_messages"].append({"role": "user", "content": cleaned})
 
-    try:
-        result = run_agent(
-            prompt=cleaned,
-            provider_name=provider_name,
-            model_id=selected_model,
-            chat_history=history_for_model,
-        )
-        st.session_state["agent_messages"].append(
-            {
-                "role": "assistant",
-                "content": result["answer"],
-                "model_used": result.get("model_used"),
-                "provider_used": result.get("provider_used"),
-                "tool_steps": result.get("tool_steps", []),
-            }
-        )
-        if any(step.get("tool") == "record_decision" for step in result.get("tool_steps", [])):
-            st.session_state["flash"] = "הסוכן תיעד החלטה חדשה ביומן ההחלטות."
-    except Exception as e:
-        st.session_state["agent_messages"].append(
-            {
-                "role": "assistant",
-                "content": f"אירעה שגיאה בהפעלת הסוכן: {e}",
-                "model_used": selected_model or "אוטומטי",
-                "provider_used": provider_name,
-                "tool_steps": [],
-            }
-        )
+    with st.spinner("הסוכן בודק את הנתונים ומפעיל כלים..."):
+        try:
+            result = run_agent(
+                prompt=cleaned,
+                provider_name=provider_name,
+                model_id=selected_model,
+                chat_history=history_for_model,
+            )
+            st.session_state["agent_messages"].append(
+                {
+                    "role": "assistant",
+                    "content": result["answer"],
+                    "model_used": result.get("model_used"),
+                    "provider_used": result.get("provider_used"),
+                    "tool_steps": result.get("tool_steps", []),
+                }
+            )
+            if any(step.get("tool") == "record_decision" for step in result.get("tool_steps", [])):
+                st.session_state["flash"] = "הסוכן תיעד החלטה ביומן ההחלטות."
+        except Exception as e:
+            st.session_state["agent_messages"].append(
+                {
+                    "role": "assistant",
+                    "content": str(e),
+                    "model_used": selected_model or "אוטומטי",
+                    "provider_used": provider_name,
+                    "tool_steps": [],
+                }
+            )
 
 
 # ─────────────────────────────────────────────────────────────
@@ -510,6 +513,28 @@ with st.sidebar:
         to_d = st.text_input("עד תאריך", key="f_to", placeholder="YYYY-MM-DD")
 
     st.button("איפוס פילטרים", width="stretch", on_click=reset_filters)
+
+    st.divider()
+    st.markdown("## הגדרות סוכן AI")
+    default_prov = _default_provider()
+    provider_options = list(PROVIDERS.keys())
+    prov_idx = provider_options.index(default_prov) if default_prov in provider_options else 0
+    agent_provider = st.selectbox("ספק", options=provider_options, index=prov_idx, key="ag_provider")
+
+    model_choice_mode = st.selectbox(
+        "בחירת מודל",
+        options=["auto", "custom"],
+        format_func=lambda m: "אוטומטי (עם מעבר חלופי)" if m == "auto" else "בחירת מודל ידנית",
+        key="ag_model_mode",
+    )
+    chosen_manual_model: str | None = None
+    if model_choice_mode == "custom":
+        try:
+            avail_models = list_candidate_models(agent_provider, limit=12)
+            if avail_models:
+                chosen_manual_model = st.selectbox("מודל", options=avail_models, key="ag_manual_model")
+        except Exception:
+            st.caption("לא ניתן לטעון רשימת מודלים כעת.")
 
 raw_list = list_invoices(
     supplier=supplier_q.strip() or None,
@@ -604,6 +629,7 @@ with tab_review:
         else:
             docs = match_res["documents"]
             discrepancies = match_res.get("discrepancies", [])
+            is_blocked = match_res.get("status") != "matched"
 
             render_verdict(match_res)
             render_trace(docs, discrepancies)
@@ -664,56 +690,45 @@ with tab_review:
                     st.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
                     save_btn = st.form_submit_button("שמירת החלטה", width="stretch", type="primary")
 
+                explicit_confirm = st.checkbox(
+                    "אני מאשר/ת רישום החלטה זו ביומן ההחלטות (חובה במיוחד לאישור חשבונית חסומה / עם פערים)",
+                    key=f"confirm_{selected_inv}",
+                )
+
                 if save_btn:
-                    out = json.loads(record_decision(selected_inv, decision_val, reason_val))
-                    if out.get("success"):
-                        st.session_state["flash"] = out["message"]
-                        st.rerun()
+                    if is_blocked and decision_val == "approve" and not reason_val.strip():
+                        st.warning("לאישור חשבונית חסומה חובה להזין נימוק ולסמן אישור מפורש.")
+                    elif not explicit_confirm:
+                        st.warning("יש לסמן את תיבת האישור המפורש לפני שמירת ההחלטה.")
                     else:
-                        st.error(out.get("error", "שגיאה בשמירת ההחלטה"))
+                        out = json.loads(record_decision(selected_inv, decision_val, reason_val))
+                        if out.get("success"):
+                            st.session_state["flash"] = out["message"]
+                            st.rerun()
+                        else:
+                            st.error(out.get("error", "שגיאה בשמירת ההחלטה"))
 
 # ── AI Agent ──
 with tab_agent:
     st.markdown("### 🤖 סוכן AI לבדיקת והתאמת חשבוניות")
-    st.caption("הסוכן מפעיל אוטומטית את הכלים הדטרמיניסטיים ב-`src/tools.py` לענות על שאלות ולהתאים חשבוניות להזמנות בשפה טבעית.")
+    st.caption("הסוכן מפעיל כלים דטרמיניסטיים לבדיקת 3-Way Match, מסביר פערים (צפוי מול בפועל) וממליץ על החלטה — ורושם החלטה רק לאחר בקשה/אישור מפורש.")
 
-    ag_col1, ag_col2, ag_col3 = st.columns([1.4, 2.0, 0.9])
-    with ag_col1:
-        default_prov = _default_provider()
-        provider_options = list(PROVIDERS.keys())
-        prov_idx = provider_options.index(default_prov) if default_prov in provider_options else 0
-        agent_provider = st.selectbox("ספק מודל", options=provider_options, index=prov_idx, key="ag_provider")
-
-    with ag_col2:
-        model_choice_mode = st.selectbox(
-            "בחירת מודל",
-            options=["auto", "custom"],
-            format_func=lambda m: "בחירה אוטומטית מומלצת (עם מעבר אוטומטי ב-429)" if m == "auto" else "בחירה ידנית מרשימת המודלים",
-            key="ag_model_mode",
-        )
-        chosen_manual_model: str | None = None
-        if model_choice_mode == "custom":
-            try:
-                avail_models = list_candidate_models(agent_provider, limit=12)
-                if avail_models:
-                    chosen_manual_model = st.selectbox("מודל", options=avail_models, key="ag_manual_model")
-            except Exception as e:
-                st.warning(f"לא ניתן לטעון רשימת מודלים כעת: {e}")
-
-    with ag_col3:
-        st.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
-        if st.button("נקה שיחה", width="stretch", key="ag_clear"):
+    top_ag_1, top_ag_2 = st.columns([4, 1])
+    with top_ag_1:
+        st.markdown("**שאלות לדוגמה לניסיון מהיר:**")
+    with top_ag_2:
+        if st.button("שיחה חדשה", width="stretch", key="ag_new_chat"):
             st.session_state["agent_messages"] = []
             st.rerun()
 
-    st.markdown("**שאלות מוכנות לבדיקה מהירה:**")
-    q_col1, q_col2, q_col3 = st.columns(3)
+    q_col1, q_col2, q_col3, q_col4 = st.columns(4)
     quick_prompts = [
-        ("בדוק חשבונית INV-1001 והסבר", "בדקי את חשבונית INV-1001 מול הזמנת הרכש וקבלת הטובין והסבירי את התוצאה."),
-        ("סכם חשבוניות חסומות", "אילו חשבוניות חסומות יש במערכת, ומהן החריגות הנפוצות ביותר בהן?"),
-        ("מצא חריגות כמות ומחיר", "מצאי חשבוניות חסומות עם חריגת כמות או מחיר והציגי את המסמכים הרלוונטיים שלהן."),
+        ("בדוק חשבונית INV-1001", "בדקי את חשבונית INV-1001 מול PO ו-GR, הסבירי את התוצאה והמליצי על החלטה."),
+        ("חשבוניות חסומות", "אילו חשבוניות חסומות יש במערכת, ומהם הפערים העיקריים בהן?"),
+        ("חשבונית כפולה / חסר GR", "מצאי חשבוניות עם חוסר בקבלת טובין או חשבונית כפולה והסבירי ערך צפוי מול בפועל."),
+        ("שאלה ללא מענה במסד", "למה הספק העלה מחירים בחודש הבא? (אם אין נתונים במערכת — צייני מה חסר)."),
     ]
-    for btn_col, (btn_label, btn_prompt) in zip([q_col1, q_col2, q_col3], quick_prompts):
+    for btn_col, (btn_label, btn_prompt) in zip([q_col1, q_col2, q_col3, q_col4], quick_prompts):
         with btn_col:
             if st.button(btn_label, width="stretch"):
                 _handle_agent_prompt(btn_prompt, agent_provider, chosen_manual_model)
@@ -723,7 +738,7 @@ with tab_agent:
     st.session_state.setdefault("agent_messages", [])
 
     if not st.session_state["agent_messages"]:
-        st.info("כתבי שאלה או בקשה למטה — למשל: *\"בדקי חשבונית INV-1005 מול ההזמנה והסבירי אם יש חריגות\"*.")
+        st.info("כתבי שאלה למטה בעברית — למשל: *\"האם אפשר לאשר חשבונית חסומה מסוימת, מה הערך הצפוי והערך בפועל?\"*.")
 
     for msg in st.session_state["agent_messages"]:
         with st.chat_message(msg["role"]):
@@ -742,13 +757,15 @@ with tab_agent:
             st.markdown(msg["content"])
 
             if msg.get("tool_steps"):
-                with st.expander(f"פירוט הפעלת כלים ({len(msg['tool_steps'])})"):
+                with st.expander(f"צעדי הסוכן והכלים שהופעלו ({len(msg['tool_steps'])})"):
                     for s in msg["tool_steps"]:
                         st.markdown(f"**כלי:** `{s['tool']}`")
+                        st.markdown("**ארגומנטים:**")
                         st.code(s.get("arguments") or "{}", language="json")
+                        st.markdown("**מה שהכלי החזיר:**")
                         st.code(s.get("output") or "", language="json")
 
-    user_prompt = st.chat_input("שאלי את הסוכן על חשבוניות, הזמנות, חריגות או בקשי תיעוד החלטה...")
+    user_prompt = st.chat_input("שאלי את הסוכן על חשבוניות, הזמנות, פערים או בקשי לתעד החלטה...")
     if user_prompt:
         _handle_agent_prompt(user_prompt, agent_provider, chosen_manual_model)
         st.rerun()
@@ -775,4 +792,4 @@ with tab_audit:
             mime="text/csv",
         )
     else:
-        st.info("עדיין לא נרשמו החלטות. אפשר לתעד החלטה מתוך הלשונית **בדיקת 3-Way Match והחלטה** או דרך **סוכן AI**.")
+        st.info("עדיין לא נרשמו החלטות. אפשר לתעד החלטה מתוך הלשונית **בדיקת 3-Way Match והחלטה** או לבקש מהסוכן לאחר אישור.")
