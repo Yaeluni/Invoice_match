@@ -21,12 +21,10 @@ st.set_page_config(
 )
 
 # ─────────────────────────────────────────────────────────────
-#  Design system
-#  ink #14171f · paper #f5f6f8 · line #e3e6ec
-#  ok #0b7a55 · bad #c2321f · warn #a8650a · accent #2b44d6
+#  Design system (LTR English)
 # ─────────────────────────────────────────────────────────────
 CSS = """
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
     --ink: #14171f;
@@ -43,39 +41,38 @@ CSS = """
 }
 
 html, body, [class*="css"], .stApp, button, input, textarea, select {
-    font-family: 'IBM Plex Sans Hebrew', 'Segoe UI', Arial, sans-serif !important;
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif !important;
 }
 .stApp { background: var(--paper); color: var(--ink); }
 .main .block-container {
-    direction: rtl;
+    direction: ltr;
     max-width: 1320px;
     padding-top: 1.6rem;
     padding-bottom: 3.5rem;
 }
-.stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp li { text-align: right; }
+.stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp li { text-align: left; }
 header[data-testid="stHeader"] { background: transparent; }
 #MainMenu, footer { visibility: hidden; }
 
-/* numbers and ids stay left-to-right and aligned */
-.num, .mono-val { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.num, .mono-val { font-variant-numeric: tabular-nums; }
 
 /* ── Title bar ── */
 .titlebar { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:1.1rem; }
 .titlebar h1 { font-size:1.7rem !important; font-weight:700 !important; margin:0 !important; padding:0 !important; color:var(--ink) !important; letter-spacing:-0.01em; }
-.titlebar p { margin:0.3rem 0 0 0; color:var(--ink-2); font-size:0.95rem; max-width:62ch; }
+.titlebar p { margin:0.3rem 0 0 0; color:var(--ink-2); font-size:0.95rem; max-width:65ch; }
 .titlebar .stamp { display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--ink-2); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:0.35rem 0.8rem; white-space:nowrap; }
 .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px var(--ok-bg); }
 
-/* ── Summary strip: one panel, four cells ── */
-.strip { display:grid; grid-template-columns:1.1fr 1fr 1fr 1.2fr; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; direction:rtl; }
-.cell { padding:1.05rem 1.3rem; border-inline-start:1px solid var(--line); text-align:right; }
+/* ── Summary strip ── */
+.strip { display:grid; grid-template-columns:1.1fr 1fr 1fr 1.2fr; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; direction:ltr; }
+.cell { padding:1.05rem 1.3rem; border-inline-start:1px solid var(--line); text-align:left; }
 .cell:first-child { border-inline-start:none; }
 .cell .lbl { font-size:0.84rem; color:var(--ink-2); font-weight:500; }
 .cell .val { font-size:1.8rem; font-weight:700; line-height:1.15; margin-top:0.25rem; color:var(--ink); }
 .cell .sub { font-size:0.8rem; color:var(--ink-3); margin-top:0.2rem; }
 .cell.ok .val { color:var(--ok); }
 .cell.bad .val { color:var(--bad); }
-.ratio { height:8px; background:var(--bad-bg); border-radius:99px; overflow:hidden; margin-top:0.7rem; display:flex; direction:rtl; }
+.ratio { height:8px; background:var(--bad-bg); border-radius:99px; overflow:hidden; margin-top:0.7rem; display:flex; direction:ltr; }
 .ratio > span { display:block; height:100%; background:var(--ok); }
 
 /* ── Tabs ── */
@@ -92,8 +89,8 @@ section[data-testid="stSidebar"] {
 }
 section[data-testid="stSidebar"] > div:first-child,
 section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
-    direction: rtl;
-    text-align: right;
+    direction: ltr;
+    text-align: left;
 }
 section[data-testid="stSidebar"] h2 {
     font-size: 1.05rem !important;
@@ -118,20 +115,20 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 :focus-visible { outline:2px solid var(--accent) !important; outline-offset:2px; }
 
 /* ── Verdict banner ── */
-.verdict { display:flex; align-items:center; gap:16px; padding:1rem 1.3rem; border-radius:var(--radius); border:1px solid; margin:0.4rem 0 1.2rem 0; direction:rtl; }
+.verdict { display:flex; align-items:center; gap:16px; padding:1rem 1.3rem; border-radius:var(--radius); border:1px solid; margin:0.4rem 0 1.2rem 0; direction:ltr; }
 .verdict.ok  { background:var(--ok-bg);  border-color:var(--ok-line); }
 .verdict.bad { background:var(--bad-bg); border-color:var(--bad-line); }
 .verdict .ico { width:44px; height:44px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.35rem; font-weight:700; color:#fff; }
 .verdict.ok .ico { background:var(--ok); }
 .verdict.bad .ico { background:var(--bad); }
-.verdict .ttl { font-size:1.12rem; font-weight:700; text-align:right; }
+.verdict .ttl { font-size:1.12rem; font-weight:700; text-align:left; }
 .verdict.ok .ttl { color:var(--ok); }
 .verdict.bad .ttl { color:var(--bad); }
-.verdict .meta { font-size:0.9rem; color:var(--ink-2); margin-top:0.1rem; text-align:right; }
-.verdict .amount { margin-inline-start:auto; text-align:left; font-size:1.5rem; font-weight:700; color:var(--ink); }
+.verdict .meta { font-size:0.9rem; color:var(--ink-2); margin-top:0.1rem; text-align:left; }
+.verdict .amount { margin-inline-start:auto; text-align:right; font-size:1.5rem; font-weight:700; color:var(--ink); }
 
 /* ── The trace: PO → GR → Invoice ── */
-.trace { display:flex; align-items:center; direction:rtl; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem 1.6rem; margin-bottom:1.1rem; }
+.trace { display:flex; align-items:center; direction:ltr; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem 1.6rem; margin-bottom:1.1rem; }
 .node { display:flex; flex-direction:column; align-items:center; gap:0.45rem; min-width:128px; }
 .node .disc { width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:700; border:2px solid; background:var(--card); }
 .node .nm { font-weight:600; font-size:0.95rem; }
@@ -147,8 +144,8 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 .link.warn { border-top:2px dashed var(--warn); }
 
 /* ── Discrepancies ── */
-.sec-title { font-size:1.05rem; font-weight:700; margin:1.3rem 0 0.6rem 0; color:var(--ink); text-align:right; }
-.disc-card { display:flex; gap:14px; align-items:flex-start; direction:rtl; background:var(--card); border:1px solid var(--line); border-inline-start:4px solid var(--bad); border-radius:var(--radius); padding:0.85rem 1.1rem; margin-bottom:0.6rem; text-align:right; }
+.sec-title { font-size:1.05rem; font-weight:700; margin:1.3rem 0 0.6rem 0; color:var(--ink); text-align:left; }
+.disc-card { display:flex; gap:14px; align-items:flex-start; direction:ltr; background:var(--card); border:1px solid var(--line); border-inline-start:4px solid var(--bad); border-radius:var(--radius); padding:0.85rem 1.1rem; margin-bottom:0.6rem; text-align:left; }
 .disc-card .di { font-size:1.2rem; line-height:1.4; }
 .disc-card .dt { font-weight:700; font-size:0.98rem; }
 .disc-card .dd { color:var(--ink-2); font-size:0.9rem; margin-top:0.15rem; }
@@ -159,7 +156,7 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 .chip small { font-weight:500; opacity:.8; }
 
 /* ── Document panels ── */
-.doc { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:0.2rem 1.15rem 0.7rem 1.15rem; height:100%; direction:rtl; }
+.doc { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:0.2rem 1.15rem 0.7rem 1.15rem; height:100%; direction:ltr; }
 .doc-h { display:flex; justify-content:space-between; align-items:center; padding:0.9rem 0 0.7rem 0; border-bottom:1px solid var(--line); margin-bottom:0.3rem; font-weight:700; font-size:1.02rem; }
 .pill { display:inline-block; padding:0.14rem 0.65rem; border-radius:999px; font-size:0.78rem; font-weight:600; border:1px solid; }
 .pill.ok   { background:var(--ok-bg);   color:var(--ok);   border-color:var(--ok-line); }
@@ -167,8 +164,8 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 .pill.warn { background:var(--warn-bg); color:var(--warn); border-color:var(--warn-line); }
 .kv { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:0.45rem 0.5rem; margin:0 -0.5rem; border-radius:6px; font-size:0.91rem; }
 .kv + .kv { border-top:1px solid #f0f2f5; }
-.kv .k { color:var(--ink-3); text-align:right; }
-.kv .v { color:var(--ink); font-weight:600; direction:ltr; unicode-bidi:isolate; text-align:left; }
+.kv .k { color:var(--ink-3); text-align:left; }
+.kv .v { color:var(--ink); font-weight:600; text-align:right; }
 .kv.flag { background:var(--bad-bg); border-top-color:transparent; }
 .kv.flag .v { color:var(--bad); }
 .kv.flag .k { color:var(--bad); }
@@ -176,14 +173,13 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 .empty span { display:block; font-size:1.8rem; margin-bottom:0.4rem; opacity:.7; }
 
 /* ── Decision log ── */
-.tally { display:flex; gap:10px; margin-bottom:0.9rem; flex-wrap:wrap; direction:rtl; }
+.tally { display:flex; gap:10px; margin-bottom:0.9rem; flex-wrap:wrap; direction:ltr; }
 .tally .pill { font-size:0.86rem; padding:0.25rem 0.8rem; }
 
 /* ── Agent box ── */
-.agent-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:0.6rem; direction:rtl; }
+.agent-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:0.6rem; direction:ltr; }
 .agent-chip { background:var(--accent-bg); color:var(--accent); font-size:0.78rem; font-weight:600; padding:0.18rem 0.65rem; border-radius:999px; }
 
-/* dataframe frame */
 div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
 div[data-testid="stForm"] { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); }
 
@@ -201,26 +197,26 @@ st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 #  Labels
 # ─────────────────────────────────────────────────────────────
 FIELD_LABELS = {
-    "inv_id": "מזהה חשבונית",
-    "po_id": "מזהה הזמנת רכש (PO)",
-    "gr_id": "מזהה קבלת טובין (GR)",
-    "supplier": "ספק",
-    "item": "פריט",
-    "qty_billed": "כמות מחויבת",
-    "qty_ordered": "כמות מוזמנת",
-    "qty_received": "כמות שהתקבלה",
-    "unit_price": "מחיר יחידה",
-    "inv_date": "תאריך חשבונית",
-    "po_date": "תאריך הזמנה",
-    "gr_date": "תאריך קבלה",
+    "inv_id": "Invoice ID",
+    "po_id": "Purchase Order ID (PO)",
+    "gr_id": "Goods Receipt ID (GR)",
+    "supplier": "Supplier",
+    "item": "Item",
+    "qty_billed": "Quantity Billed",
+    "qty_ordered": "Quantity Ordered",
+    "qty_received": "Quantity Received",
+    "unit_price": "Unit Price",
+    "inv_date": "Invoice Date",
+    "po_date": "PO Date",
+    "gr_date": "GR Date",
 }
 
 DISCREPANCY_LABELS = {
-    "missing_po": "חסרה הזמנת רכש (PO)",
-    "missing_gr": "חסרה קבלת טובין (GR)",
-    "duplicate_invoice": "חשבונית כפולה",
-    "qty_exceeded": "חריגת כמות מול GR",
-    "price_exceeded": "חריגת מחיר מול PO (>2%)",
+    "missing_po": "Missing Purchase Order (PO)",
+    "missing_gr": "Missing Goods Receipt (GR)",
+    "duplicate_invoice": "Duplicate Invoice",
+    "qty_exceeded": "Quantity Exceeds GR",
+    "price_exceeded": "Price Exceeds PO (>2%)",
 }
 
 DISCREPANCY_ICONS = {
@@ -238,9 +234,9 @@ FLAGGED_FIELDS = {
 }
 
 DECISION_VIEW = {
-    "approve": ("אישור", "ok"),
-    "hold": ("הקפאה", "warn"),
-    "reject": ("דחייה", "bad"),
+    "approve": ("Approved", "ok"),
+    "hold": ("On Hold", "warn"),
+    "reject": ("Rejected", "bad"),
 }
 
 PRICE_FIELDS = {"unit_price"}
@@ -271,10 +267,10 @@ def render_title() -> None:
         """
         <div class="titlebar">
             <div>
-                <h1>התאמת חשבוניות · 3-Way Match</h1>
-                <p>בקרה דטרמיניסטית על חשבוניות ספקים מול הזמנות רכש וקבלות טובין, עם איתור חריגות וסוכן AI מבוסס כלים.</p>
+                <h1>Invoice Match · 3-Way Match</h1>
+                <p>Deterministic verification of supplier invoices against Purchase Orders and Goods Receipts, with discrepancy detection and a tool-calling AI agent.</p>
             </div>
-            <div class="stamp"><span class="dot"></span>הבקרה פעילה</div>
+            <div class="stamp"><span class="dot"></span>Verification Active</div>
         </div>
         """
     )
@@ -286,25 +282,25 @@ def render_summary(total, matched, blocked, total_val, blocked_val, rate) -> Non
         f"""
         <div class="strip">
             <div class="cell">
-                <div class="lbl">חשבוניות בתצוגה</div>
+                <div class="lbl">Invoices in View</div>
                 <div class="val num">{total:,}</div>
                 <div class="ratio"><span style="width:{ok_w:.1f}%"></span></div>
-                <div class="sub">{rate:.1f}% עברו התאמה</div>
+                <div class="sub">{rate:.1f}% matched</div>
             </div>
             <div class="cell ok">
-                <div class="lbl">תואמות</div>
+                <div class="lbl">Matched</div>
                 <div class="val num">{matched:,}</div>
-                <div class="sub">מוכנות לתשלום</div>
+                <div class="sub">Ready for payment</div>
             </div>
             <div class="cell bad">
-                <div class="lbl">חסומות</div>
+                <div class="lbl">Blocked</div>
                 <div class="val num">{blocked:,}</div>
-                <div class="sub">נדרשת בדיקה: <span class="num">₪{blocked_val:,.0f}</span></div>
+                <div class="sub">Needs review: <span class="num">₪{blocked_val:,.0f}</span></div>
             </div>
             <div class="cell">
-                <div class="lbl">סכום חשבוניות כולל</div>
+                <div class="lbl">Total Invoice Value</div>
                 <div class="val num">₪{total_val:,.2f}</div>
-                <div class="sub">סה"כ חיוב מוצג</div>
+                <div class="sub">Total billed in view</div>
             </div>
         </div>
         """
@@ -319,7 +315,7 @@ def render_verdict(res: dict) -> None:
             <div class="verdict ok">
                 <div class="ico">✓</div>
                 <div>
-                    <div class="ttl">החשבונית עברה את כל בדיקות ההתאמה</div>
+                    <div class="ttl">Invoice passed all 3-Way Match checks</div>
                     <div class="meta"><span class="num">{esc(res['inv_id'])}</span> · {esc(res['supplier'])}</div>
                 </div>
                 <div class="amount num">{amount}</div>
@@ -333,7 +329,7 @@ def render_verdict(res: dict) -> None:
             <div class="verdict bad">
                 <div class="ico">!</div>
                 <div>
-                    <div class="ttl">החשבונית חסומה לתשלום, זוהו {n} חריגות</div>
+                    <div class="ttl">Invoice is blocked for payment ({n} discrepanc{"y" if n == 1 else "ies"} found)</div>
                     <div class="meta"><span class="num">{esc(res['inv_id'])}</span> · {esc(res['supplier'])}</div>
                 </div>
                 <div class="amount num">{amount}</div>
@@ -350,9 +346,9 @@ def render_trace(docs: dict, discrepancies: list) -> None:
 
     icon = {"ok": "✓", "bad": "✕", "warn": "!"}
     text = {
-        "po": {"ok": "תקין", "bad": "חסרה", "warn": "חריגת מחיר"},
-        "gr": {"ok": "תקין", "bad": "חסרה", "warn": "חריגת כמות"},
-        "inv": {"ok": "תקין", "bad": "לא נמצאה", "warn": "כפולה"},
+        "po": {"ok": "Valid", "bad": "Missing", "warn": "Price Variance"},
+        "gr": {"ok": "Valid", "bad": "Missing", "warn": "Qty Variance"},
+        "inv": {"ok": "Valid", "bad": "Not Found", "warn": "Duplicate"},
     }
     rank = {"ok": 0, "warn": 1, "bad": 2}
 
@@ -369,11 +365,11 @@ def render_trace(docs: dict, discrepancies: list) -> None:
     render(
         f"""
         <div class="trace">
-            {node("po", "הזמנת רכש", po_state)}
+            {node("po", "Purchase Order", po_state)}
             {link(po_state, gr_state)}
-            {node("gr", "קבלת טובין", gr_state)}
+            {node("gr", "Goods Receipt", gr_state)}
             {link(gr_state, inv_state)}
-            {node("inv", "חשבונית", inv_state)}
+            {node("inv", "Invoice", inv_state)}
         </div>
         """
     )
@@ -390,8 +386,8 @@ def render_discrepancy(d: dict) -> None:
                 <div class="dt">{esc(title)}</div>
                 <div class="dd">{esc(d['description'])}</div>
                 <div class="cmp">
-                    <span class="chip exp"><small>צפי</small><span class="mono-val">{esc(d['expected'])}</span></span>
-                    <span class="chip act"><small>בפועל</small><span class="mono-val">{esc(d['actual'])}</span></span>
+                    <span class="chip exp"><small>Expected</small><span class="mono-val">{esc(d['expected'])}</span></span>
+                    <span class="chip act"><small>Actual</small><span class="mono-val">{esc(d['actual'])}</span></span>
                 </div>
             </div>
         </div>
@@ -453,7 +449,7 @@ def _handle_agent_prompt(prompt_text: str, provider_name: str, selected_model: s
 
     st.session_state["agent_messages"].append({"role": "user", "content": cleaned})
 
-    with st.spinner("הסוכן בודק את הנתונים ומפעיל כלים..."):
+    with st.spinner("The agent is querying data and running tools..."):
         try:
             result = run_agent(
                 prompt=cleaned,
@@ -471,13 +467,13 @@ def _handle_agent_prompt(prompt_text: str, provider_name: str, selected_model: s
                 }
             )
             if any(step.get("tool") == "record_decision" for step in result.get("tool_steps", [])):
-                st.session_state["flash"] = "הסוכן תיעד החלטה ביומן ההחלטות."
+                st.session_state["flash"] = "Decision recorded in the audit log."
         except Exception as e:
             st.session_state["agent_messages"].append(
                 {
                     "role": "assistant",
                     "content": str(e),
-                    "model_used": selected_model or "אוטומטי",
+                    "model_used": selected_model or "auto",
                     "provider_used": provider_name,
                     "tool_steps": [],
                 }
@@ -493,38 +489,38 @@ if "flash" in st.session_state:
 render_title()
 
 with st.sidebar:
-    st.markdown("## סינון וחיפוש")
-    st.markdown('<div class="side-note">הסינון משפיע על כל הלשוניות</div>', unsafe_allow_html=True)
+    st.markdown("## Filters & Search")
+    st.markdown('<div class="side-note">Filters apply across all tabs</div>', unsafe_allow_html=True)
     status_choice = st.selectbox(
-        "סטטוס התאמה",
+        "Match Status",
         options=["all", "matched", "blocked"],
         key="f_status",
         format_func=lambda s: {
-            "all": "כל החשבוניות",
-            "matched": "תואמות בלבד",
-            "blocked": "חסומות בלבד",
+            "all": "All invoices",
+            "matched": "Matched only",
+            "blocked": "Blocked only",
         }[s],
     )
-    supplier_q = st.text_input("ספק", key="f_supplier", placeholder="למשל: ספק ציוד משרדי")
+    supplier_q = st.text_input("Supplier", key="f_supplier", placeholder="e.g., Delta")
     col_d1, col_d2 = st.columns(2)
     with col_d1:
-        from_d = st.text_input("מתאריך", key="f_from", placeholder="YYYY-MM-DD")
+        from_d = st.text_input("From Date", key="f_from", placeholder="YYYY-MM-DD")
     with col_d2:
-        to_d = st.text_input("עד תאריך", key="f_to", placeholder="YYYY-MM-DD")
+        to_d = st.text_input("To Date", key="f_to", placeholder="YYYY-MM-DD")
 
-    st.button("איפוס פילטרים", width="stretch", on_click=reset_filters)
+    st.button("Reset Filters", width="stretch", on_click=reset_filters)
 
     st.divider()
-    st.markdown("## הגדרות סוכן AI")
+    st.markdown("## AI Agent Settings")
     default_prov = _default_provider()
     provider_options = list(PROVIDERS.keys())
     prov_idx = provider_options.index(default_prov) if default_prov in provider_options else 0
-    agent_provider = st.selectbox("ספק", options=provider_options, index=prov_idx, key="ag_provider")
+    agent_provider = st.selectbox("Provider", options=provider_options, index=prov_idx, key="ag_provider")
 
     model_choice_mode = st.selectbox(
-        "בחירת מודל",
+        "Model Selection",
         options=["auto", "custom"],
-        format_func=lambda m: "אוטומטי (עם מעבר חלופי)" if m == "auto" else "בחירת מודל ידנית",
+        format_func=lambda m: "Auto (with fallback)" if m == "auto" else "Select model manually",
         key="ag_model_mode",
     )
     chosen_manual_model: str | None = None
@@ -532,9 +528,9 @@ with st.sidebar:
         try:
             avail_models = list_candidate_models(agent_provider, limit=12)
             if avail_models:
-                chosen_manual_model = st.selectbox("מודל", options=avail_models, key="ag_manual_model")
+                chosen_manual_model = st.selectbox("Model", options=avail_models, key="ag_manual_model")
         except Exception:
-            st.caption("לא ניתן לטעון רשימת מודלים כעת.")
+            st.caption("Unable to load the model list right now.")
 
 raw_list = list_invoices(
     supplier=supplier_q.strip() or None,
@@ -545,7 +541,7 @@ raw_list = list_invoices(
 list_data = json.loads(raw_list)
 
 if "error" in list_data:
-    st.error(f"שגיאה בטעינת החשבוניות: {list_data['error']}")
+    st.error(f"Error loading invoices: {list_data['error']}")
     st.stop()
 
 invoices = list_data["invoices"]
@@ -561,25 +557,25 @@ render_summary(total_inv, matched_inv, blocked_inv, total_val, blocked_val, matc
 st.markdown("<div style='height:0.9rem'></div>", unsafe_allow_html=True)
 
 tab_queue, tab_review, tab_agent, tab_audit = st.tabs([
-    "תור חשבוניות",
-    "בדיקת 3-Way Match והחלטה",
-    "סוכן AI",
-    "יומן החלטות",
+    "Invoice Queue",
+    "3-Way Match & Decision",
+    "AI Agent",
+    "Decision Log",
 ])
 
 # ── Queue ──
 with tab_queue:
     if not invoices:
-        st.info("אין חשבוניות התואמות את הסינון שבחרת. נסי להרחיב את טווח התאריכים או לאפס את הפילטרים.")
+        st.info("No invoices match the selected filters. Try widening the date range or resetting filters.")
     else:
         df = pd.DataFrame(invoices)
-        df["סטטוס תצוגה"] = df["status"].map({
-            "matched": "✅ תואמת",
-            "blocked": "⛔ חסומה",
+        df["Display Status"] = df["status"].map({
+            "matched": "✅ Matched",
+            "blocked": "⛔ Blocked",
         })
         display_cols = [
             "inv_id", "po_id", "supplier", "item", "qty_billed",
-            "unit_price", "total_amount", "inv_date", "סטטוס תצוגה",
+            "unit_price", "total_amount", "inv_date", "Display Status",
             "discrepancies_count",
         ]
         st.dataframe(
@@ -588,17 +584,17 @@ with tab_queue:
             hide_index=True,
             height=440,
             column_config={
-                "inv_id": "חשבונית",
-                "po_id": "הזמנת רכש",
-                "supplier": "ספק",
-                "item": "פריט",
-                "qty_billed": st.column_config.NumberColumn("כמות", format="%d"),
-                "unit_price": st.column_config.NumberColumn("מחיר יחידה", format="₪%.2f"),
-                "total_amount": st.column_config.NumberColumn("סכום כולל", format="₪%.2f"),
-                "inv_date": "תאריך",
-                "סטטוס תצוגה": "סטטוס",
+                "inv_id": "Invoice",
+                "po_id": "Purchase Order",
+                "supplier": "Supplier",
+                "item": "Item",
+                "qty_billed": st.column_config.NumberColumn("Qty", format="%d"),
+                "unit_price": st.column_config.NumberColumn("Unit Price", format="₪%.2f"),
+                "total_amount": st.column_config.NumberColumn("Total Amount", format="₪%.2f"),
+                "inv_date": "Date",
+                "Display Status": "Status",
                 "discrepancies_count": st.column_config.ProgressColumn(
-                    "חריגות", format="%d", min_value=0,
+                    "Discrepancies", format="%d", min_value=0,
                     max_value=max(int(df["discrepancies_count"].max()), 1),
                 ),
             },
@@ -607,19 +603,19 @@ with tab_queue:
 # ── Review ──
 with tab_review:
     if not invoices:
-        st.info("אין חשבוניות זמינות לבדיקה תחת הפילטרים הנוכחיים.")
+        st.info("No invoices available for review under the current filters.")
     else:
         inv_options = [x["inv_id"] for x in invoices]
         default_idx = next((i for i, x in enumerate(invoices) if x["status"] == "blocked"), 0)
         by_id = {x["inv_id"]: x for x in invoices}
 
         selected_inv = st.selectbox(
-            "בחרי חשבונית לבדיקה מפורטת",
+            "Select an invoice for detailed review",
             options=inv_options,
             index=default_idx,
             format_func=lambda i: (
                 f"{i} — {by_id[i]['supplier']} | ₪{float(by_id[i]['total_amount']):,.2f} | "
-                f"{'⛔ חסומה' if by_id[i]['status'] == 'blocked' else '✅ תואמת'}"
+                f"{'⛔ Blocked' if by_id[i]['status'] == 'blocked' else '✅ Matched'}"
             ),
         )
 
@@ -635,98 +631,98 @@ with tab_review:
             render_trace(docs, discrepancies)
 
             if discrepancies:
-                st.markdown('<div class="sec-title">חריגות שזוהו</div>', unsafe_allow_html=True)
+                st.markdown('<div class="sec-title">Discrepancies Found</div>', unsafe_allow_html=True)
                 for d in discrepancies:
                     render_discrepancy(d)
 
-            st.markdown('<div class="sec-title">השוואת מסמכים</div>', unsafe_allow_html=True)
-            c_inv, c_gr, c_po = st.columns(3)
+            st.markdown('<div class="sec-title">Document Comparison</div>', unsafe_allow_html=True)
+            c_po, c_gr, c_inv = st.columns(3)
 
-            with c_inv:
+            with c_po:
+                has_po = docs["purchase_order"] is not None
                 render_doc_panel(
-                    "🧾 חשבונית", docs["invoice"], "invoice", "ok",
-                    "קיימת", "החשבונית לא נמצאה",
-                    flagged_for("invoice", discrepancies),
+                    "📄 Purchase Order", docs["purchase_order"], "purchase_order",
+                    "ok" if has_po else "bad",
+                    "Found" if has_po else "Missing",
+                    "No purchase order exists in the system for this invoice.",
+                    flagged_for("purchase_order", discrepancies),
                 )
             with c_gr:
                 has_gr = docs["goods_receipt"] is not None
                 render_doc_panel(
-                    "📦 קבלת טובין", docs["goods_receipt"], "goods_receipt",
+                    "📦 Goods Receipt", docs["goods_receipt"], "goods_receipt",
                     "ok" if has_gr else "bad",
-                    "קיימת" if has_gr else "חסרה",
-                    "לא נרשמה קבלת טובין עבור הזמנת רכש זו.",
+                    "Found" if has_gr else "Missing",
+                    "No goods receipt was recorded for this purchase order.",
                     flagged_for("goods_receipt", discrepancies),
                 )
-            with c_po:
-                has_po = docs["purchase_order"] is not None
+            with c_inv:
                 render_doc_panel(
-                    "📄 הזמנת רכש", docs["purchase_order"], "purchase_order",
-                    "ok" if has_po else "bad",
-                    "קיימת" if has_po else "חסרה",
-                    "הזמנת הרכש אינה קיימת במערכת.",
-                    flagged_for("purchase_order", discrepancies),
+                    "🧾 Invoice", docs["invoice"], "invoice", "ok",
+                    "Found", "Invoice not found.",
+                    flagged_for("invoice", discrepancies),
                 )
 
-            st.markdown('<div class="sec-title">קבלת החלטה</div>', unsafe_allow_html=True)
+            st.markdown('<div class="sec-title">Record Decision</div>', unsafe_allow_html=True)
 
             with st.form(key=f"form_{selected_inv}"):
                 f1, f2, f3 = st.columns([1.3, 2.7, 1])
                 with f1:
                     decision_val = st.selectbox(
-                        "החלטה",
+                        "Decision",
                         options=["approve", "hold", "reject"],
                         format_func=lambda x: {
-                            "approve": "✅ אישור",
-                            "hold": "⏸️ הקפאה לבדיקה",
-                            "reject": "❌ דחייה",
+                            "approve": "✅ Approve",
+                            "hold": "⏸️ Hold for review",
+                            "reject": "❌ Reject",
                         }[x],
                     )
                 with f2:
                     reason_val = st.text_input(
-                        "נימוק",
-                        placeholder="למשל: חריגת מחיר של 1.8% מאושרת לפי הסכם ספק",
+                        "Reason",
+                        placeholder="e.g., Price variance approved per supplier agreement",
                     )
                 with f3:
                     st.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
-                    save_btn = st.form_submit_button("שמירת החלטה", width="stretch", type="primary")
+                    save_btn = st.form_submit_button("Save Decision", width="stretch", type="primary")
 
                 explicit_confirm = st.checkbox(
-                    "אני מאשר/ת רישום החלטה זו ביומן ההחלטות (חובה במיוחד לאישור חשבונית חסומה / עם פערים)",
+                    "I explicitly confirm recording this decision in the audit log (required especially to approve a blocked invoice).",
                     key=f"confirm_{selected_inv}",
                 )
 
                 if save_btn:
                     if is_blocked and decision_val == "approve" and not reason_val.strip():
-                        st.warning("לאישור חשבונית חסומה חובה להזין נימוק ולסמן אישור מפורש.")
+                        st.warning("A reason is required to approve a blocked invoice.")
                     elif not explicit_confirm:
-                        st.warning("יש לסמן את תיבת האישור המפורש לפני שמירת ההחלטה.")
+                        st.warning("Please check the explicit confirmation box before saving the decision.")
                     else:
                         out = json.loads(record_decision(selected_inv, decision_val, reason_val))
                         if out.get("success"):
                             st.session_state["flash"] = out["message"]
                             st.rerun()
                         else:
-                            st.error(out.get("error", "שגיאה בשמירת ההחלטה"))
+                            st.error(out.get("error", "Error saving decision"))
 
 # ── AI Agent ──
 with tab_agent:
-    st.markdown("### 🤖 סוכן AI לבדיקת והתאמת חשבוניות")
-    st.caption("הסוכן מפעיל כלים דטרמיניסטיים לבדיקת 3-Way Match, מסביר פערים (צפוי מול בפועל) וממליץ על החלטה — ורושם החלטה רק לאחר בקשה/אישור מפורש.")
+    st.markdown("### 🤖 AI Agent for 3-Way Match Verification")
+    st.caption("The agent uses deterministic tools to verify invoices, explain discrepancies (expected vs. actual), recommend decisions, and only writes to the decision log after explicit user confirmation.")
 
     top_ag_1, top_ag_2 = st.columns([4, 1])
     with top_ag_1:
-        st.markdown("**שאלות לדוגמה לניסיון מהיר:**")
+        st.markdown("**Quick example prompts:**")
     with top_ag_2:
-        if st.button("שיחה חדשה", width="stretch", key="ag_new_chat"):
+        if st.button("New Chat", width="stretch", key="ag_new_chat"):
             st.session_state["agent_messages"] = []
             st.rerun()
 
     q_col1, q_col2, q_col3, q_col4 = st.columns(4)
     quick_prompts = [
-        ("בדוק חשבונית INV-1001", "בדקי את חשבונית INV-1001 מול PO ו-GR, הסבירי את התוצאה והמליצי על החלטה."),
-        ("חשבוניות חסומות", "אילו חשבוניות חסומות יש במערכת, ומהם הפערים העיקריים בהן?"),
-        ("חשבונית כפולה / חסר GR", "מצאי חשבוניות עם חוסר בקבלת טובין או חשבונית כפולה והסבירי ערך צפוי מול בפועל."),
-        ("שאלה ללא מענה במסד", "למה הספק העלה מחירים בחודש הבא? (אם אין נתונים במערכת — צייני מה חסר)."),
+        ("Check INV-1001", "Check invoice INV-1001 against PO and GR, explain the result, and recommend a decision."),
+        ("Blocked Invoices", "Which invoices are currently blocked in the system, and what are the main discrepancies?"),
+        ("Duplicate / Missing GR", "Find invoices with a missing goods receipt or duplicate invoice flag and show expected vs. actual values."),
+        ("Unanswerable Question", "Why did the supplier raise prices?"),
     ]
     for btn_col, (btn_label, btn_prompt) in zip([q_col1, q_col2, q_col3, q_col4], quick_prompts):
         with btn_col:
@@ -738,34 +734,34 @@ with tab_agent:
     st.session_state.setdefault("agent_messages", [])
 
     if not st.session_state["agent_messages"]:
-        st.info("כתבי שאלה למטה בעברית — למשל: *\"האם אפשר לאשר חשבונית חסומה מסוימת, מה הערך הצפוי והערך בפועל?\"*.")
+        st.info("Ask a question below — e.g., *\"Can we approve a specific blocked invoice, and what are the expected vs. actual values?\"*")
 
     for msg in st.session_state["agent_messages"]:
         with st.chat_message(msg["role"]):
             if msg["role"] == "assistant":
                 steps = msg.get("tool_steps") or []
-                tools_used = ", ".join(s["tool"] for s in steps) if steps else "ללא קריאת כלי"
+                tools_used = ", ".join(s["tool"] for s in steps) if steps else "no tool call"
                 render(
                     f"""
                     <div class="agent-meta">
-                        <span class="agent-chip">ספק: {esc(msg.get('provider_used', ''))}</span>
-                        <span class="agent-chip">מודל: {esc(msg.get('model_used', ''))}</span>
-                        <span class="agent-chip">כלים: {esc(tools_used)}</span>
+                        <span class="agent-chip">Provider: {esc(msg.get('provider_used', ''))}</span>
+                        <span class="agent-chip">Model: {esc(msg.get('model_used', ''))}</span>
+                        <span class="agent-chip">Tools: {esc(tools_used)}</span>
                     </div>
                     """
                 )
             st.markdown(msg["content"])
 
             if msg.get("tool_steps"):
-                with st.expander(f"צעדי הסוכן והכלים שהופעלו ({len(msg['tool_steps'])})"):
+                with st.expander(f"Agent steps & tool calls ({len(msg['tool_steps'])})"):
                     for s in msg["tool_steps"]:
-                        st.markdown(f"**כלי:** `{s['tool']}`")
-                        st.markdown("**ארגומנטים:**")
+                        st.markdown(f"**Tool:** `{s['tool']}`")
+                        st.markdown("**Arguments:**")
                         st.code(s.get("arguments") or "{}", language="json")
-                        st.markdown("**מה שהכלי החזיר:**")
+                        st.markdown("**Tool output:**")
                         st.code(s.get("output") or "", language="json")
 
-    user_prompt = st.chat_input("שאלי את הסוכן על חשבוניות, הזמנות, פערים או בקשי לתעד החלטה...")
+    user_prompt = st.chat_input("Ask the agent about invoices, orders, discrepancies, or request recording a decision...")
     if user_prompt:
         _handle_agent_prompt(user_prompt, agent_provider, chosen_manual_model)
         st.rerun()
@@ -775,7 +771,7 @@ with tab_audit:
     if os.path.exists(DECISIONS_FILE):
         dec_df = pd.read_csv(DECISIONS_FILE)
 
-        dec_col = next((c for c in dec_df.columns if c.lower() in ("decision", "החלטה")), None)
+        dec_col = next((c for c in dec_df.columns if c.lower() in ("decision",)), None)
         if dec_col is not None and len(dec_df):
             counts = dec_df[dec_col].astype(str).str.lower().value_counts()
             pills = "".join(
@@ -786,10 +782,10 @@ with tab_audit:
 
         st.dataframe(dec_df, width="stretch", hide_index=True, height=400)
         st.download_button(
-            label="⬇️ הורדת יומן החלטות (CSV)",
+            label="⬇️ Download Decision Log (CSV)",
             data=dec_df.to_csv(index=False).encode("utf-8-sig"),
             file_name="decisions_export.csv",
             mime="text/csv",
         )
     else:
-        st.info("עדיין לא נרשמו החלטות. אפשר לתעד החלטה מתוך הלשונית **בדיקת 3-Way Match והחלטה** או לבקש מהסוכן לאחר אישור.")
+        st.info("No decisions have been recorded yet. You can record a decision in the **3-Way Match & Decision** tab or ask the agent after explicit confirmation.")
