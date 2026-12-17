@@ -20,7 +20,11 @@ PROVIDERS = {
         "env_key": "GROQ_API_KEY",
         "base_url": "https://api.groq.com/openai/v1",
         "skip_words": ["whisper", "guard", "tts", "playai", "distil"],
-        "preferred_models": ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+        "preferred_models": [
+            "openai/gpt-oss-120b",
+            "llama-3.3-70b-versatile",
+            "llama-3.1-8b-instant",
+        ],
     },
     "Google AI Studio": {
         "env_key": "GEMINI_API_KEY",
@@ -37,29 +41,38 @@ TOOL_REGISTRY = {
     "record_decision": record_decision,
 }
 
-SYSTEM_PROMPT = """את סוכנת AI מומחית לבקרת חשבוניות ולהתאמתן להזמנות רכש וקבלות טובין (3-Way Match).
-יש לך גישה לכלים דטרמיניסטיים שמבצעים את השליפה, הבדיקה והתיעוד מול נתוני המערכת:
-- list_invoices: רשימת וסינון חשבוניות (לפי ספק, טווח תאריכים או סטטוס matched/blocked).
-- get_document: שליפת מסמך בודד (invoice / po / gr) לפי מזהה.
-- match_invoice: בדיקת התאמה מלאה (3-Way Match) של חשבונית מול PO ו-GR, כולל פירוט חריגות.
-- record_decision: תיעוד החלטה (approve / hold / reject) עם נימוק בקובץ ההחלטות.
+SYSTEM_PROMPT = """You are an AI assistant specializing in accounts payable and 3-Way Match invoice verification (Purchase Order, Goods Receipt, and Invoice).
+Your answers must rely strictly on deterministic data returned by the available tools:
+- list_invoices: List and filter invoices (by supplier, date range, or status: matched/blocked).
+- get_document: Retrieve a single document (invoice / po / gr) by ID.
+- match_invoice: Perform a full 3-Way Match check for an invoice against its PO and GR, returning discrepancies (type, expected value, actual value).
+- record_decision: Record a decision (approve / hold / reject) with a reason in the local decisions log.
 
-כללי עבודה:
-1. תמיד הסתמכי על תוצאות הכלים עבור מספרים, סכומים, כמויות, מחירים וסטטוסים — לעולם אל תמציאי נתונים.
-2. כשנשאלת שאלה כללית על חשבוניות, ספקים או חריגות, קודם שלפי את הנתונים בעזרת הכלים המתאימים ורק אז נסחי מסקנה, תוך ציון ערך צפוי מול ערך בפועל לכל פער.
-3. לעולם אל תפעילי record_decision אוטומטית על דעת עצמך: המליצי על החלטה והסבירי את הסיבה, והפעילי record_decision רק אם המשתמשת ביקשה במפורש לאשר, להקפיא או לדחות חשבונית (או אישרה בפירוש את הפעולה). אם לחשבונית יש פערים והמשתמשת לא אישרה במפורש אישור — אל תרשמי "approve".
-4. עני בעברית ברורה, תמציתית ומדויקת.
+Strict rules to prevent hallucinations:
+1. Zero fabrication: Never invent numbers, amounts, prices, quantities, dates, supplier names, document IDs (such as INV-... or PO-...), economic/operational reasons, or assumptions that do not explicitly appear in tool outputs. Even when suggesting an example to inspect, only use supplier names or invoice IDs actually returned by a tool (e.g., list_invoices), or do not mention specific names/IDs at all.
+2. Regular questions (filtering by supplier/date/status, checking an invoice, explaining discrepancies): Always call the relevant tools first. For every discrepancy, explicitly state both the expected value and the actual value as returned by the tools.
+3. Edge cases (missing/non-existent ID, supplier name variation, billed quantity > received quantity, price variance > 2%, duplicate invoice, missing PO or GR): Check using the tools first (e.g., list_invoices without strict filtering if a supplier name is not found, or get_document/match_invoice). Report accurately what was found, what is missing, or what violates the rules—never guess or fill in missing data.
+4. Unanswerable questions (e.g., why a supplier raised prices, future forecasts, or any information not present in invoices / purchase_orders / goods_receipts): State clearly that this information does not exist in the system data (the data only contains purchase orders, goods receipts, and invoices, not business reasons behind price changes). Do not invent reasons, suppliers, or invoice IDs. You may offer to inspect existing price discrepancies in the data using the tools without inventing IDs.
+5. Explicit confirmation for record_decision: Never call record_decision automatically or approve a blocked invoice without explicit user request/confirmation.
+6. Respond in clear, concise, and accurate English.
 """
 
 
 def _build_client(provider_name: str) -> OpenAI:
     if provider_name not in PROVIDERS:
-        raise ValueError(f"ספק לא נתמך: {provider_name}")
+        raise ValueError(f"Unsupported provider: {provider_name}")
     cfg = PROVIDERS[provider_name]
     api_key = os.getenv(cfg["env_key"])
     if not api_key:
-        raise RuntimeError(f"חסר מפתח API במשתנה הסביבה {cfg['env_key']} (בדקי קובץ .env)")
-    return OpenAI(api_key=api_key, base_url=cfg["base_url"])
+        raise RuntimeError(
+            f"Missing API key in environment variable {cfg['env_key']} (check .env or Streamlit Secrets)."
+        )
+    return OpenAI(
+        api_key=api_key,
+        base_url=cfg["base_url"],
+        timeout=25.0,
+        max_retries=0,
+    )
 
 
 def list_candidate_models(provider_name: str, limit: int = 10) -> list[str]:
@@ -85,22 +98,22 @@ def list_candidate_models(provider_name: str, limit: int = 10) -> list[str]:
 def _execute_tool(tool_name: str, raw_args: str | None) -> str:
     func = TOOL_REGISTRY.get(tool_name)
     if not func:
-        return json.dumps({"error": f"הכלי '{tool_name}' אינו קיים"}, ensure_ascii=False)
+        return json.dumps({"error": f"Tool '{tool_name}' does not exist"}, ensure_ascii=False)
 
     try:
         args = json.loads(raw_args) if raw_args else {}
         if not isinstance(args, dict):
-            return json.dumps({"error": "ארגומנטים לא תקינים להפעלת כלי"}, ensure_ascii=False)
+            return json.dumps({"error": "Invalid arguments for tool call"}, ensure_ascii=False)
     except json.JSONDecodeError as e:
-        return json.dumps({"error": f"שגיאת JSON בארגומנטים: {e}"}, ensure_ascii=False)
+        return json.dumps({"error": f"JSON decode error in tool arguments: {e}"}, ensure_ascii=False)
 
     try:
         result = func(**args)
         return result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
     except TypeError as e:
-        return json.dumps({"error": f"פרמטרים שגויים עבור {tool_name}: {e}"}, ensure_ascii=False)
+        return json.dumps({"error": f"Invalid parameters for {tool_name}: {e}"}, ensure_ascii=False)
     except Exception as e:
-        return json.dumps({"error": f"שגיאה בהפעלת {tool_name}: {e}"}, ensure_ascii=False)
+        return json.dumps({"error": f"Error executing {tool_name}: {e}"}, ensure_ascii=False)
 
 
 def _run_with_model(
@@ -118,12 +131,13 @@ def _run_with_model(
             messages=messages,
             tools=TOOL_SCHEMAS,
             tool_choice="auto",
+            temperature=0,
         )
         msg = response.choices[0].message
         tool_calls = getattr(msg, "tool_calls", None) or []
 
         if not tool_calls:
-            return (msg.content or "לא התקבלה תשובה טקסטואלית מהמודל.", tool_steps)
+            return (msg.content or "No textual response was returned by the model.", tool_steps)
 
         messages.append(
             {
@@ -165,7 +179,7 @@ def _run_with_model(
             )
 
     return (
-        "הגעתי למספר המקסימלי של צעדי הפעלת כלים לפני סיום הניתוח. נסי לנסח את הבקשה בצורה ממוקדת יותר.",
+        "Reached the maximum number of tool-calling steps before completing the analysis. Please try a more specific question.",
         tool_steps,
     )
 
@@ -178,8 +192,8 @@ def run_agent(
     chat_history: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """
-    מריץ סוכן עם Tool Calling מול הכלים ב-src/tools.py.
-    אם מודל נתקל במגבלת קצב (429) ולא נבחר מודל יחיד בכוח, מנסה מודל חלופי בספק.
+    Runs the Tool Calling agent against tools in src/tools.py.
+    If a model hits a rate limit (429) and no single model was forced, falls back to another model.
     """
     client = _build_client(provider_name)
     models_to_try = (
@@ -207,29 +221,15 @@ def run_agent(
             }
         except RateLimitError:
             last_error = RuntimeError(
-                "הגענו למגבלת הקצב (429) של הספק/המודל כרגע. נסי שוב בעוד רגע או החליפי מודל/ספק."
+                "Rate limit reached (429) for the current provider/model. Please try again shortly or switch models."
             )
             if idx < len(models_to_try) - 1:
                 continue
             raise last_error
         except Exception as e:
-            last_error = RuntimeError(f"הסוכן לא הצליח להשלים את הבקשה מול הספק: {type(e).__name__}")
+            last_error = RuntimeError(f"The agent could not complete the request: {type(e).__name__}")
             if idx < len(models_to_try) - 1:
                 continue
             raise last_error
 
-    raise last_error or RuntimeError("לא הצלחתי להפעיל את הסוכן")
-
-
-if __name__ == "__main__":
-    sample_prompt = "בדקי אילו חשבוניות חסומות יש במערכת, והסבירי את החריגות בשתי חשבוניות חסומות."
-    for prov in ("Groq", "Google AI Studio"):
-        if os.getenv(PROVIDERS[prov]["env_key"]):
-            print(f"\n=== בדיקת סוכן עם {prov} ===")
-            out = run_agent(sample_prompt, provider_name=prov)
-            print("מודל:", out["model_used"])
-            print("כלים שהופעלו:", [s["tool"] for s in out["tool_steps"]])
-            print("תשובה:\n", out["answer"])
-            break
-    else:
-        print("לא נמצא מפתח GEMINI_API_KEY או GROQ_API_KEY ב-.env")
+    raise last_error or RuntimeError("Failed to run the agent.")
