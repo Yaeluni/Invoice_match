@@ -12,7 +12,7 @@ DECISIONS_FILE = os.path.join(DATA_DIR, "decisions.csv")
 
 def _read_csv(filepath: str) -> list[dict]:
     if not os.path.exists(filepath):
-        raise FileNotFoundError(f"הקובץ {filepath} לא נמצא")
+        raise FileNotFoundError(f"File not found: {filepath}")
     with open(filepath, mode="r", encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
@@ -30,7 +30,7 @@ def _evaluate_invoice_internal(
     inv_clean = inv_id.strip().upper()
     inv = next((row for row in invoices if row["inv_id"].strip().upper() == inv_clean), None)
     if not inv:
-        raise ValueError(f"חשבונית '{inv_id}' לא נמצאה במערכת")
+        raise ValueError(f"Invoice '{inv_id}' was not found in the system")
 
     po_id = inv["po_id"].strip().upper()
     po = next((row for row in pos if row["po_id"].strip().upper() == po_id), None)
@@ -38,25 +38,25 @@ def _evaluate_invoice_internal(
 
     discrepancies = []
 
-    # 1. בדיקת קיום הזמנת רכש (PO)
+    # 1. Check Purchase Order existence
     if not po:
         discrepancies.append({
             "type": "missing_po",
-            "description": "הזמנת רכש (PO) אינה קיימת במערכת",
-            "expected": "הזמנת רכש תקפה",
+            "description": "Purchase Order (PO) does not exist in the system",
+            "expected": "Valid Purchase Order",
             "actual": inv["po_id"],
         })
 
-    # 2. בדיקת קיום קבלת טובין (GR)
+    # 2. Check Goods Receipt existence
     if not matching_grs:
         discrepancies.append({
             "type": "missing_gr",
-            "description": "לא נרשמה קבלת טובין (GR) עבור הזמנה זו",
-            "expected": "תעודת קבלת טובין",
-            "actual": "חסר GR",
+            "description": "No Goods Receipt (GR) was recorded for this order",
+            "expected": "Goods Receipt document",
+            "actual": "Missing GR",
         })
 
-    # 3. בדיקת חשבונית כפולה (אותו ספק, אותו PO ואותו סכום כולל)
+    # 3. Check duplicate invoice (same supplier, PO, and total amount)
     inv_total = round(int(inv["qty_billed"]) * float(inv["unit_price"]), 2)
     same_signature = [
         row for row in invoices
@@ -69,24 +69,27 @@ def _evaluate_invoice_internal(
         if inv["inv_id"] != sorted_dups[0]["inv_id"]:
             discrepancies.append({
                 "type": "duplicate_invoice",
-                "description": f"חשבונית כפולה לחשבונית קיימת ({sorted_dups[0]['inv_id']}) עם אותו ספק, PO וסכום",
-                "expected": "חשבונית יחידה להזמנה וסכום זה",
-                "actual": f"כפילות של {sorted_dups[0]['inv_id']} (סכום: {inv_total})",
+                "description": (
+                    f"Duplicate of existing invoice {sorted_dups[0]['inv_id']} "
+                    f"with the same supplier, PO, and total amount"
+                ),
+                "expected": "Single invoice per PO and amount",
+                "actual": f"Duplicate of {sorted_dups[0]['inv_id']} (amount: {inv_total})",
             })
 
-    # 4. בדיקת כמות שחויבה מול כמות שהתקבלה (qty_billed <= qty_received)
+    # 4. Check billed quantity vs received quantity (qty_billed <= qty_received)
     if matching_grs:
         qty_billed = int(inv["qty_billed"])
         qty_received = sum(int(g["qty_received"]) for g in matching_grs)
         if qty_billed > qty_received:
             discrepancies.append({
                 "type": "qty_exceeded",
-                "description": "הכמות שחויבה בחשבונית גדולה מהכמות שהתקבלה בפועל",
+                "description": "Billed quantity exceeds received quantity",
                 "expected": qty_received,
                 "actual": qty_billed,
             })
 
-    # 5. בדיקת סטיית מחיר מהזמנת הרכש (עד 2% מותר)
+    # 5. Check price variance against PO (up to 2% allowed)
     if po:
         po_price = float(po["unit_price"])
         inv_price = float(inv["unit_price"])
@@ -94,7 +97,7 @@ def _evaluate_invoice_internal(
             pct_diff = round(((inv_price - po_price) / po_price) * 100, 2)
             discrepancies.append({
                 "type": "price_exceeded",
-                "description": f"מחיר היחידה חורג ב-{pct_diff}% ממחיר ההזמנה (המותר עד 2%)",
+                "description": f"Unit price exceeds PO price by {pct_diff}% (max allowed is 2%)",
                 "expected": po_price,
                 "actual": inv_price,
             })
@@ -123,7 +126,7 @@ def list_invoices(
     to_date: str | None = None,
     status: str | None = None,
 ) -> str:
-    """מחזיר רשימת חשבוניות מסוננת כולל סטטוס ההתאמה (matched / blocked)."""
+    """Returns a filtered list of invoices including 3-Way Match status (matched / blocked)."""
     try:
         invoices = _read_csv(INV_FILE)
         pos = _read_csv(PO_FILE)
@@ -137,11 +140,11 @@ def list_invoices(
             elif s in ("blocked", "חסומה", "חסומות"):
                 status_filter = "blocked"
             else:
-                return _to_json({"error": f"סטטוס לא חוקי: '{status}'. יש להשתמש ב-matched או blocked."})
+                return _to_json({"error": f"Invalid status: '{status}'. Use 'matched' or 'blocked'."})
 
         results = []
         for inv in invoices:
-            if supplier and supplier.strip() not in inv["supplier"]:
+            if supplier and supplier.strip().lower() not in inv["supplier"].lower():
                 continue
             if from_date and inv["inv_date"] < from_date.strip():
                 continue
@@ -171,10 +174,10 @@ def list_invoices(
 
 
 def get_document(doc_type: str, doc_id: str) -> str:
-    """מקבל סוג מסמך (po / gr / invoice) ומזהה מסמך, ומחזיר את המסמך המלא."""
+    """Retrieves a full document (po / gr / invoice) by its ID."""
     try:
         if not doc_type or not doc_id:
-            return _to_json({"error": "חובה לספק סוג מסמך (doc_type) ומזהה מסמך (doc_id)."})
+            return _to_json({"error": "Both doc_type and doc_id are required."})
 
         dtype = doc_type.strip().lower()
         did = doc_id.strip().upper()
@@ -187,14 +190,14 @@ def get_document(doc_type: str, doc_id: str) -> str:
         }
 
         if dtype not in mapping:
-            return _to_json({"error": f"סוג מסמך לא מוכר: '{doc_type}'. ערכים מותרים: po, gr, invoice."})
+            return _to_json({"error": f"Unknown doc_type: '{doc_type}'. Allowed values: po, gr, invoice."})
 
         filepath, id_col = mapping[dtype]
         rows = _read_csv(filepath)
         doc = next((r for r in rows if r[id_col].strip().upper() == did), None)
 
         if not doc:
-            return _to_json({"error": f"מסמך מסוג {dtype} עם מזהה '{doc_id}' לא נמצא."})
+            return _to_json({"error": f"Document of type '{dtype}' with ID '{doc_id}' was not found."})
 
         return _to_json({"doc_type": dtype, "document": doc})
     except Exception as e:
@@ -202,10 +205,10 @@ def get_document(doc_type: str, doc_id: str) -> str:
 
 
 def match_invoice(inv_id: str) -> str:
-    """בודק התאמה מלאה של חשבונית מול PO ו-GR ומחזיר status (matched/blocked) ורשימת פערים."""
+    """Runs a full 3-Way Match check for an invoice against its PO and GR."""
     try:
         if not inv_id:
-            return _to_json({"error": "חובה לציין מזהה חשבונית (inv_id)."})
+            return _to_json({"error": "inv_id is required."})
         invoices = _read_csv(INV_FILE)
         pos = _read_csv(PO_FILE)
         grs = _read_csv(GR_FILE)
@@ -216,14 +219,14 @@ def match_invoice(inv_id: str) -> str:
 
 
 def record_decision(inv_id: str, decision: str, reason: str) -> str:
-    """רושם החלטת משתמש/סוכן (approve / hold / reject) לקובץ data/decisions.csv."""
+    """Logs a user/agent decision (approve / hold / reject) to data/decisions.csv."""
     try:
         if not inv_id or not decision:
-            return _to_json({"error": "חובה לציין מזהה חשבונית (inv_id) והחלטה (decision)."})
+            return _to_json({"error": "Both inv_id and decision are required."})
 
         dec_clean = decision.strip().lower()
         if dec_clean not in ("approve", "hold", "reject"):
-            return _to_json({"error": f"החלטה לא חוקית: '{decision}'. ערכים מותרים: approve, hold, reject."})
+            return _to_json({"error": f"Invalid decision: '{decision}'. Allowed values: approve, hold, reject."})
 
         invoices = _read_csv(INV_FILE)
         pos = _read_csv(PO_FILE)
@@ -261,27 +264,26 @@ def record_decision(inv_id: str, decision: str, reason: str) -> str:
 
         return _to_json({
             "success": True,
-            "message": f"ההחלטה '{dec_clean}' עבור חשבונית {eval_res['inv_id']} נשמרה בהצלחה.",
+            "message": f"Decision '{dec_clean}' for invoice {eval_res['inv_id']} was saved successfully.",
             "recorded": row,
         })
     except Exception as e:
         return _to_json({"error": str(e)})
 
 
-# סכמות מוכנות לחיבור למודל השפה (Tool Calling) בשלב הבא
 TOOL_SCHEMAS = [
     {
         "type": "function",
         "function": {
             "name": "list_invoices",
-            "description": "שליפת רשימת חשבוניות עם אפשרות סינון לפי ספק, טווח תאריכים או סטטוס התאמה (matched / blocked).",
+            "description": "List and filter invoices by supplier name (partial match), date range, or match status (matched / blocked).",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "supplier": {"type": "string", "description": "שם ספק או חלק ממנו"},
-                    "from_date": {"type": "string", "description": "תאריך התחלה בפורמט YYYY-MM-DD"},
-                    "to_date": {"type": "string", "description": "תאריך סיום בפורמט YYYY-MM-DD"},
-                    "status": {"type": "string", "enum": ["matched", "blocked"], "description": "סינון לפי סטטוס התאמה"},
+                    "supplier": {"type": "string", "description": "Supplier name or substring"},
+                    "from_date": {"type": "string", "description": "Start date in YYYY-MM-DD format"},
+                    "to_date": {"type": "string", "description": "End date in YYYY-MM-DD format"},
+                    "status": {"type": "string", "enum": ["matched", "blocked"], "description": "Filter by 3-Way Match status"},
                 },
             },
         },
@@ -290,12 +292,12 @@ TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "get_document",
-            "description": "שליפת פרטי מסמך מלאים לפי סוג המסמך (po, gr, invoice) ומזהה המסמך.",
+            "description": "Retrieve full details of a single document by doc_type (po, gr, invoice) and doc_id.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "doc_type": {"type": "string", "enum": ["po", "gr", "invoice"], "description": "סוג המסמך"},
-                    "doc_id": {"type": "string", "description": "מזהה המסמך, למשל PO-1001, GR-1001 או INV-1001"},
+                    "doc_type": {"type": "string", "enum": ["po", "gr", "invoice"], "description": "Document type"},
+                    "doc_id": {"type": "string", "description": "Document ID, e.g., PO-1001, GR-1001, or INV-1001"},
                 },
                 "required": ["doc_type", "doc_id"],
             },
@@ -305,11 +307,11 @@ TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "match_invoice",
-            "description": "ביצוע התאמה תלת-כיוונית (3-Way Match) של חשבונית מול הזמנת הרכש וקבלת הטובין, כולל פירוט פערים.",
+            "description": "Perform a deterministic 3-Way Match check for an invoice against its PO and GR, returning status and discrepancies.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "inv_id": {"type": "string", "description": "מזהה החשבונית, למשל INV-1001"},
+                    "inv_id": {"type": "string", "description": "Invoice ID, e.g., INV-1001"},
                 },
                 "required": ["inv_id"],
             },
@@ -319,13 +321,13 @@ TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "record_decision",
-            "description": "תיעוד החלטה (approve, hold, reject) ונימוק עבור חשבונית לקובץ ההחלטות.",
+            "description": "Record a decision (approve, hold, reject) and reason for an invoice in the decisions log.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "inv_id": {"type": "string", "description": "מזהה החשבונית"},
-                    "decision": {"type": "string", "enum": ["approve", "hold", "reject"], "description": "ההחלטה שהתקבלה"},
-                    "reason": {"type": "string", "description": "נימוק ההחלטה"},
+                    "inv_id": {"type": "string", "description": "Invoice ID"},
+                    "decision": {"type": "string", "enum": ["approve", "hold", "reject"], "description": "Decision to record"},
+                    "reason": {"type": "string", "description": "Justification for the decision"},
                 },
                 "required": ["inv_id", "decision", "reason"],
             },
