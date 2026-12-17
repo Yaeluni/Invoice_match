@@ -10,27 +10,27 @@ OUTPUT_DIR = "data"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 SUPPLIERS = [
-    "אלפא ציוד משרדי בע\"מ",
-    "טכנו-ספליי פתרונות",
-    "גלובל לוגיסטיקה ורכש",
-    "מגה-טק חומרה",
-    "אופיס-ליין שיווק",
-    "פרימיום תעשיות",
-    "דלתא אספקה טכנית",
-    "נץ מערכות מידע",
+    "Alpha Office Supplies Ltd.",
+    "Techno-Supply Solutions",
+    "Global Logistics & Procurement",
+    "Mega-Tech Hardware",
+    "Office-Line Marketing",
+    "Premium Industries",
+    "Delta Technical Supply",
+    "Hawk Information Systems",
 ]
 
 ITEMS = [
-    ("מחשב נייד עסקי", 4200.0),
-    ("מסך מחשב 27 אינץ'", 1150.0),
-    ("תחנת עגינה USB-C", 680.0),
-    ("מקלדת ועכבר אלחוטיים", 240.0),
-    ("כיסא ארגונומי", 1350.0),
-    ("מדפסת לייזר משרדית", 1890.0),
-    ("חבילת נייר צילום A4", 110.0),
-    ("אוזניות מבטלות רעשים", 520.0),
-    ("כונן SSD חיצוני 1TB", 430.0),
-    ("נתב אלחוטי ארגוני", 950.0),
+    ("Business Laptop", 4200.0),
+    ("27-inch Computer Monitor", 1150.0),
+    ("USB-C Docking Station", 680.0),
+    ("Wireless Keyboard & Mouse", 240.0),
+    ("Ergonomic Chair", 1350.0),
+    ("Office Laser Printer", 1890.0),
+    ("A4 Copy Paper Pack", 110.0),
+    ("Noise-Canceling Headphones", 520.0),
+    ("External SSD 1TB", 430.0),
+    ("Enterprise Wireless Router", 950.0),
 ]
 
 
@@ -41,7 +41,7 @@ def random_date(start: date, days_range: int) -> date:
 def generate_dataset():
     base_date = date(2026, 9, 1)
 
-    # 1. יצירת 150 הזמנות רכש (Purchase Orders)
+    # 1. Create 150 Purchase Orders
     purchase_orders = []
     for i in range(1, 151):
         po_id = f"PO-{1000 + i}"
@@ -60,30 +60,31 @@ def generate_dataset():
             "po_date": po_date.isoformat(),
         })
 
-    # בחירת 114 הזמנות לשימוש בחשבוניות (6 מתוכן יהיו כפולות = 120 חשבוניות סה"כ)
+    # Select 114 POs for invoices (6 duplicated -> 120 invoices total)
     selected_pos = random.sample(purchase_orders, 114)
-
-    # חלוקת 114 ההזמנות לקבוצות:
-    # 90 תקינות + 6 חריגת מחיר + 6 חריגת כמות + 6 ללא GR + 6 עם PO לא קיים = 114
     normal_pos = selected_pos[:90]
     price_err_pos = selected_pos[90:96]
     qty_err_pos = selected_pos[96:102]
     no_gr_pos = selected_pos[102:108]
-    # 6 המקומות הנותרים ישמשו לחשבוניות עם PO שלא קיים
 
-    # 2. יצירת קבלות טובין (Goods Receipts) לכל ההזמנות שיש להן GR
+    # 2. Create Goods Receipts (skipping the 6 no_gr_pos orders)
     goods_receipts = []
     gr_by_po = {}
     gr_counter = 1
 
     for po in purchase_orders:
         if po in no_gr_pos:
-            continue  # בכוונה לא מייצרים GR עבור קבוצה זו
+            continue
         gr_id = f"GR-{1000 + gr_counter}"
         gr_counter += 1
-        # ברוב המקרים התקבלה הכמות המלאה, ולעיתים משלוח חלקי
-        qty_received = po["qty_ordered"] if random.random() > 0.15 else max(1, po["qty_ordered"] - random.randint(1, 3))
-        gr_date = (date.fromisoformat(po["po_date"]) + timedelta(days=random.randint(2, 10))).isoformat()
+        qty_received = (
+            po["qty_ordered"]
+            if random.random() > 0.15
+            else max(1, po["qty_ordered"] - random.randint(1, 3))
+        )
+        gr_date = (
+            date.fromisoformat(po["po_date"]) + timedelta(days=random.randint(2, 10))
+        ).isoformat()
 
         gr_record = {
             "gr_id": gr_id,
@@ -95,17 +96,18 @@ def generate_dataset():
         goods_receipts.append(gr_record)
         gr_by_po[po["po_id"]] = gr_record
 
-    # 3. יצירת 120 חשבוניות (90 תואמות + 30 חריגות = בדיוק 25%)
+    # 3. Create 120 Invoices (90 matched + 30 blocked = 25%)
     raw_invoices = []
 
-    # א. 90 חשבוניות תואמות (כולל סטיות מחיר מותרות של עד 1.5% לבדיקת כלל ה-2%)
+    # a. 90 matched invoices (allowed price variance up to 1.5%)
     for po in normal_pos:
         gr = gr_by_po[po["po_id"]]
         qty_billed = gr["qty_received"]
-        # בחלק קטן מהתקינות נכניס סטייה מותרת (עד 1.5%)
         factor = random.choice([1.0, 1.0, 1.0, 1.01, 1.015])
         unit_price = round(po["unit_price"] * factor, 2)
-        inv_date = (date.fromisoformat(gr["gr_date"]) + timedelta(days=random.randint(1, 7))).isoformat()
+        inv_date = (
+            date.fromisoformat(gr["gr_date"]) + timedelta(days=random.randint(1, 7))
+        ).isoformat()
 
         raw_invoices.append({
             "po_id": po["po_id"],
@@ -117,11 +119,13 @@ def generate_dataset():
             "_tag": "matched",
         })
 
-    # ב. פער 1: 6 חשבוניות עם מחיר גבוה ביותר מ-2% מההזמנה
+    # b. Discrepancy 1: 6 invoices with unit_price > 2% above PO
     for po in price_err_pos:
         gr = gr_by_po[po["po_id"]]
         unit_price = round(po["unit_price"] * random.uniform(1.06, 1.25), 2)
-        inv_date = (date.fromisoformat(gr["gr_date"]) + timedelta(days=random.randint(1, 7))).isoformat()
+        inv_date = (
+            date.fromisoformat(gr["gr_date"]) + timedelta(days=random.randint(1, 7))
+        ).isoformat()
 
         raw_invoices.append({
             "po_id": po["po_id"],
@@ -133,11 +137,13 @@ def generate_dataset():
             "_tag": "price_exceeded",
         })
 
-    # ג. פער 2: 6 חשבוניות עם כמות שחויבה גדולה מהכמות שהתקבלה ב-GR
+    # c. Discrepancy 2: 6 invoices with qty_billed > qty_received
     for po in qty_err_pos:
         gr = gr_by_po[po["po_id"]]
         qty_billed = gr["qty_received"] + random.randint(2, 8)
-        inv_date = (date.fromisoformat(gr["gr_date"]) + timedelta(days=random.randint(1, 7))).isoformat()
+        inv_date = (
+            date.fromisoformat(gr["gr_date"]) + timedelta(days=random.randint(1, 7))
+        ).isoformat()
 
         raw_invoices.append({
             "po_id": po["po_id"],
@@ -149,9 +155,11 @@ def generate_dataset():
             "_tag": "qty_exceeded",
         })
 
-    # ד. פער 3: 6 חשבוניות ללא קבלת טובין (GR)
+    # d. Discrepancy 3: 6 invoices missing GR
     for po in no_gr_pos:
-        inv_date = (date.fromisoformat(po["po_date"]) + timedelta(days=random.randint(5, 14))).isoformat()
+        inv_date = (
+            date.fromisoformat(po["po_date"]) + timedelta(days=random.randint(5, 14))
+        ).isoformat()
 
         raw_invoices.append({
             "po_id": po["po_id"],
@@ -163,9 +171,11 @@ def generate_dataset():
             "_tag": "missing_gr",
         })
 
-    # ה. פער 4: 6 חשבוניות כפולות (אותו ספק, אותו PO ואותו סכום)
+    # e. Discrepancy 4: 6 duplicate invoices
     for base_inv in raw_invoices[:6]:
-        dup_date = (date.fromisoformat(base_inv["inv_date"]) + timedelta(days=random.randint(1, 5))).isoformat()
+        dup_date = (
+            date.fromisoformat(base_inv["inv_date"]) + timedelta(days=random.randint(1, 5))
+        ).isoformat()
         raw_invoices.append({
             "po_id": base_inv["po_id"],
             "supplier": base_inv["supplier"],
@@ -176,7 +186,7 @@ def generate_dataset():
             "_tag": "duplicate_invoice",
         })
 
-    # ו. פער 5: 6 חשבוניות עם PO שלא קיים
+    # f. Discrepancy 5: 6 invoices referencing non-existent POs
     for idx in range(1, 7):
         item_name, base_price = random.choice(ITEMS)
         raw_invoices.append({
@@ -189,7 +199,6 @@ def generate_dataset():
             "_tag": "missing_po",
         })
 
-    # ערבוב החשבוניות עם ה-seed הקבוע והקצאת מזהי INV-1001..INV-1120
     random.shuffle(raw_invoices)
     invoices = []
     tag_counts = {}
@@ -197,12 +206,8 @@ def generate_dataset():
     for idx, inv in enumerate(raw_invoices, start=1):
         tag = inv.pop("_tag")
         tag_counts[tag] = tag_counts.get(tag, 0) + 1
-        invoices.append({
-            "inv_id": f"INV-{1000 + idx}",
-            **inv,
-        })
+        invoices.append({"inv_id": f"INV-{1000 + idx}", **inv})
 
-    # כתיבת שלושת קובצי ה-CSV (UTF-8-SIG כדי שייפתחו בעברית תקינה גם באקסל)
     def write_csv(filename: str, fieldnames: list[str], rows: list[dict]):
         path = os.path.join(OUTPUT_DIR, filename)
         with open(path, mode="w", newline="", encoding="utf-8-sig") as f:
@@ -226,13 +231,13 @@ def generate_dataset():
         invoices,
     )
 
-    print(f"✅ הנתונים נוצרו בהצלחה בתיקיית '{OUTPUT_DIR}/' (SEED={SEED}):")
-    print(f"   - purchase_orders.csv: {len(purchase_orders)} שורות")
-    print(f"   - goods_receipts.csv:  {len(goods_receipts)} שורות")
-    print(f"   - invoices.csv:        {len(invoices)} שורות")
-    print("\nהתפלגות סטטוסים בחשבוניות:")
+    print(f"Dataset generated successfully in '{OUTPUT_DIR}/' (SEED={SEED}):")
+    print(f"  - purchase_orders.csv: {len(purchase_orders)} rows")
+    print(f"  - goods_receipts.csv:  {len(goods_receipts)} rows")
+    print(f"  - invoices.csv:        {len(invoices)} rows")
+    print("\nInvoice distribution:")
     for k, v in tag_counts.items():
-        print(f"   * {k}: {v}")
+        print(f"  * {k}: {v}")
 
 
 if __name__ == "__main__":

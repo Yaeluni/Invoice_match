@@ -1,151 +1,151 @@
 ﻿po_id,supplier,item,qty_ordered,unit_price,po_date
-PO-1001,טכנו-ספליי פתרונות,מחשב נייד עסקי,19,4092.85,2026-09-09
-PO-1002,טכנו-ספליי פתרונות,כונן SSD חיצוני 1TB,7,433.89,2026-09-03
-PO-1003,"אלפא ציוד משרדי בע""מ",מסך מחשב 27 אינץ',15,1119.26,2026-10-09
-PO-1004,"אלפא ציוד משרדי בע""מ",כונן SSD חיצוני 1TB,14,439.29,2026-10-15
-PO-1005,דלתא אספקה טכנית,מקלדת ועכבר אלחוטיים,30,242.14,2026-10-22
-PO-1006,"אלפא ציוד משרדי בע""מ",תחנת עגינה USB-C,29,669.14,2026-09-10
-PO-1007,מגה-טק חומרה,מדפסת לייזר משרדית,8,1813.03,2026-09-07
-PO-1008,פרימיום תעשיות,מדפסת לייזר משרדית,40,1845.49,2026-09-03
-PO-1009,נץ מערכות מידע,כונן SSD חיצוני 1TB,9,450.34,2026-09-25
-PO-1010,טכנו-ספליי פתרונות,כונן SSD חיצוני 1TB,20,444.16,2026-10-10
-PO-1011,פרימיום תעשיות,נתב אלחוטי ארגוני,14,969.43,2026-09-03
-PO-1012,מגה-טק חומרה,כיסא ארגונומי,7,1397.97,2026-10-26
-PO-1013,טכנו-ספליי פתרונות,חבילת נייר צילום A4,19,109.49,2026-10-24
-PO-1014,פרימיום תעשיות,תחנת עגינה USB-C,25,670.16,2026-10-13
-PO-1015,אופיס-ליין שיווק,מסך מחשב 27 אינץ',40,1165.52,2026-10-05
-PO-1016,מגה-טק חומרה,תחנת עגינה USB-C,31,671.8,2026-10-30
-PO-1017,מגה-טק חומרה,מדפסת לייזר משרדית,5,1838.79,2026-09-03
-PO-1018,פרימיום תעשיות,חבילת נייר צילום A4,19,105.23,2026-10-29
-PO-1019,פרימיום תעשיות,מקלדת ועכבר אלחוטיים,33,237.5,2026-10-29
-PO-1020,נץ מערכות מידע,תחנת עגינה USB-C,18,655.49,2026-10-18
-PO-1021,אופיס-ליין שיווק,נתב אלחוטי ארגוני,29,987.79,2026-09-26
-PO-1022,פרימיום תעשיות,מקלדת ועכבר אלחוטיים,10,240.23,2026-09-06
-PO-1023,"אלפא ציוד משרדי בע""מ",מסך מחשב 27 אינץ',11,1164.66,2026-10-21
-PO-1024,דלתא אספקה טכנית,נתב אלחוטי ארגוני,6,939.05,2026-10-09
-PO-1025,נץ מערכות מידע,כונן SSD חיצוני 1TB,18,450.26,2026-10-26
-PO-1026,"אלפא ציוד משרדי בע""מ",מסך מחשב 27 אינץ',36,1178.85,2026-10-20
-PO-1027,פרימיום תעשיות,מסך מחשב 27 אינץ',20,1142.5,2026-09-30
-PO-1028,"אלפא ציוד משרדי בע""מ",כיסא ארגונומי,34,1385.36,2026-10-03
-PO-1029,טכנו-ספליי פתרונות,כיסא ארגונומי,34,1364.71,2026-09-10
-PO-1030,פרימיום תעשיות,תחנת עגינה USB-C,36,710.84,2026-10-30
-PO-1031,"אלפא ציוד משרדי בע""מ",נתב אלחוטי ארגוני,22,948.92,2026-09-08
-PO-1032,פרימיום תעשיות,כיסא ארגונומי,17,1290.32,2026-10-27
-PO-1033,טכנו-ספליי פתרונות,מסך מחשב 27 אינץ',33,1186.34,2026-10-19
-PO-1034,גלובל לוגיסטיקה ורכש,תחנת עגינה USB-C,32,710.39,2026-09-11
-PO-1035,אופיס-ליין שיווק,כונן SSD חיצוני 1TB,40,426.69,2026-09-14
-PO-1036,מגה-טק חומרה,כיסא ארגונומי,27,1416.85,2026-10-12
-PO-1037,פרימיום תעשיות,אוזניות מבטלות רעשים,35,517.48,2026-09-16
-PO-1038,מגה-טק חומרה,מסך מחשב 27 אינץ',23,1094.92,2026-10-06
-PO-1039,מגה-טק חומרה,נתב אלחוטי ארגוני,16,903.18,2026-10-16
-PO-1040,"אלפא ציוד משרדי בע""מ",מקלדת ועכבר אלחוטיים,6,249.73,2026-10-26
-PO-1041,פרימיום תעשיות,מסך מחשב 27 אינץ',34,1119.87,2026-10-13
-PO-1042,נץ מערכות מידע,מקלדת ועכבר אלחוטיים,36,231.18,2026-10-30
-PO-1043,נץ מערכות מידע,מקלדת ועכבר אלחוטיים,32,247.38,2026-09-13
-PO-1044,טכנו-ספליי פתרונות,מסך מחשב 27 אינץ',29,1133.24,2026-09-27
-PO-1045,נץ מערכות מידע,מחשב נייד עסקי,8,4015.46,2026-10-17
-PO-1046,פרימיום תעשיות,מסך מחשב 27 אינץ',17,1114.53,2026-10-05
-PO-1047,נץ מערכות מידע,תחנת עגינה USB-C,29,658.48,2026-09-30
-PO-1048,מגה-טק חומרה,מסך מחשב 27 אינץ',30,1185.42,2026-10-25
-PO-1049,טכנו-ספליי פתרונות,מחשב נייד עסקי,36,4341.13,2026-09-06
-PO-1050,מגה-טק חומרה,תחנת עגינה USB-C,28,679.02,2026-09-14
-PO-1051,דלתא אספקה טכנית,מחשב נייד עסקי,12,4149.17,2026-09-25
-PO-1052,אופיס-ליין שיווק,אוזניות מבטלות רעשים,20,516.0,2026-10-17
-PO-1053,נץ מערכות מידע,תחנת עגינה USB-C,14,666.18,2026-09-04
-PO-1054,"אלפא ציוד משרדי בע""מ",מדפסת לייזר משרדית,5,1804.98,2026-10-01
-PO-1055,גלובל לוגיסטיקה ורכש,מחשב נייד עסקי,34,4023.65,2026-09-12
-PO-1056,טכנו-ספליי פתרונות,נתב אלחוטי ארגוני,6,966.65,2026-09-16
-PO-1057,דלתא אספקה טכנית,מסך מחשב 27 אינץ',38,1120.81,2026-10-09
-PO-1058,"אלפא ציוד משרדי בע""מ",נתב אלחוטי ארגוני,7,942.33,2026-10-08
-PO-1059,פרימיום תעשיות,כיסא ארגונומי,15,1372.91,2026-09-21
-PO-1060,מגה-טק חומרה,כיסא ארגונומי,27,1300.17,2026-10-12
-PO-1061,אופיס-ליין שיווק,אוזניות מבטלות רעשים,22,542.31,2026-10-30
-PO-1062,טכנו-ספליי פתרונות,מחשב נייד עסקי,31,4250.89,2026-10-07
-PO-1063,טכנו-ספליי פתרונות,מסך מחשב 27 אינץ',36,1117.01,2026-09-17
-PO-1064,גלובל לוגיסטיקה ורכש,מדפסת לייזר משרדית,6,1961.68,2026-09-24
-PO-1065,אופיס-ליין שיווק,תחנת עגינה USB-C,30,702.69,2026-10-16
-PO-1066,אופיס-ליין שיווק,נתב אלחוטי ארגוני,35,903.24,2026-10-23
-PO-1067,אופיס-ליין שיווק,מסך מחשב 27 אינץ',10,1122.91,2026-10-27
-PO-1068,טכנו-ספליי פתרונות,כונן SSD חיצוני 1TB,11,420.21,2026-10-09
-PO-1069,מגה-טק חומרה,מדפסת לייזר משרדית,15,1925.44,2026-10-25
-PO-1070,אופיס-ליין שיווק,כונן SSD חיצוני 1TB,33,419.3,2026-10-29
-PO-1071,"אלפא ציוד משרדי בע""מ",מסך מחשב 27 אינץ',29,1187.88,2026-09-03
-PO-1072,"אלפא ציוד משרדי בע""מ",מדפסת לייזר משרדית,10,1915.91,2026-09-17
-PO-1073,גלובל לוגיסטיקה ורכש,אוזניות מבטלות רעשים,37,530.69,2026-10-06
-PO-1074,"אלפא ציוד משרדי בע""מ",מסך מחשב 27 אינץ',6,1201.18,2026-10-15
-PO-1075,גלובל לוגיסטיקה ורכש,כונן SSD חיצוני 1TB,4,444.39,2026-10-08
-PO-1076,גלובל לוגיסטיקה ורכש,חבילת נייר צילום A4,10,104.96,2026-09-24
-PO-1077,"אלפא ציוד משרדי בע""מ",מדפסת לייזר משרדית,15,1924.41,2026-10-13
-PO-1078,טכנו-ספליי פתרונות,מדפסת לייזר משרדית,37,1962.6,2026-09-27
-PO-1079,גלובל לוגיסטיקה ורכש,מקלדת ועכבר אלחוטיים,12,251.43,2026-10-22
-PO-1080,גלובל לוגיסטיקה ורכש,חבילת נייר צילום A4,3,106.47,2026-10-30
-PO-1081,פרימיום תעשיות,חבילת נייר צילום A4,17,107.43,2026-10-21
-PO-1082,טכנו-ספליי פתרונות,חבילת נייר צילום A4,4,113.94,2026-09-15
-PO-1083,מגה-טק חומרה,אוזניות מבטלות רעשים,24,509.87,2026-10-21
-PO-1084,מגה-טק חומרה,מקלדת ועכבר אלחוטיים,3,243.84,2026-09-26
-PO-1085,פרימיום תעשיות,כיסא ארגונומי,6,1413.03,2026-09-18
-PO-1086,פרימיום תעשיות,כונן SSD חיצוני 1TB,27,437.72,2026-10-24
-PO-1087,פרימיום תעשיות,מחשב נייד עסקי,9,4358.36,2026-09-17
-PO-1088,גלובל לוגיסטיקה ורכש,נתב אלחוטי ארגוני,18,906.13,2026-10-09
-PO-1089,דלתא אספקה טכנית,מדפסת לייזר משרדית,22,1877.98,2026-10-03
-PO-1090,טכנו-ספליי פתרונות,חבילת נייר צילום A4,38,106.59,2026-09-03
-PO-1091,דלתא אספקה טכנית,מחשב נייד עסקי,35,4378.74,2026-10-05
-PO-1092,מגה-טק חומרה,מדפסת לייזר משרדית,29,1808.73,2026-10-13
-PO-1093,פרימיום תעשיות,נתב אלחוטי ארגוני,22,965.52,2026-09-08
-PO-1094,אופיס-ליין שיווק,כונן SSD חיצוני 1TB,21,437.18,2026-09-21
-PO-1095,דלתא אספקה טכנית,כיסא ארגונומי,37,1299.68,2026-09-27
-PO-1096,דלתא אספקה טכנית,תחנת עגינה USB-C,38,666.46,2026-10-06
-PO-1097,"אלפא ציוד משרדי בע""מ",כיסא ארגונומי,20,1310.87,2026-10-21
-PO-1098,פרימיום תעשיות,אוזניות מבטלות רעשים,30,516.99,2026-09-14
-PO-1099,נץ מערכות מידע,תחנת עגינה USB-C,7,665.3,2026-10-13
-PO-1100,פרימיום תעשיות,מסך מחשב 27 אינץ',17,1169.87,2026-09-15
-PO-1101,מגה-טק חומרה,תחנת עגינה USB-C,3,649.14,2026-10-01
-PO-1102,טכנו-ספליי פתרונות,אוזניות מבטלות רעשים,28,540.08,2026-10-07
-PO-1103,מגה-טק חומרה,חבילת נייר צילום A4,33,108.9,2026-09-10
-PO-1104,"אלפא ציוד משרדי בע""מ",מסך מחשב 27 אינץ',29,1117.67,2026-10-22
-PO-1105,נץ מערכות מידע,מחשב נייד עסקי,37,4094.66,2026-10-25
-PO-1106,טכנו-ספליי פתרונות,אוזניות מבטלות רעשים,10,535.67,2026-10-13
-PO-1107,פרימיום תעשיות,אוזניות מבטלות רעשים,34,516.19,2026-10-29
-PO-1108,נץ מערכות מידע,תחנת עגינה USB-C,32,676.6,2026-10-19
-PO-1109,מגה-טק חומרה,כיסא ארגונומי,35,1347.92,2026-09-16
-PO-1110,אופיס-ליין שיווק,אוזניות מבטלות רעשים,6,531.1,2026-09-16
-PO-1111,אופיס-ליין שיווק,מדפסת לייזר משרדית,22,1964.28,2026-09-06
-PO-1112,גלובל לוגיסטיקה ורכש,תחנת עגינה USB-C,16,672.05,2026-09-10
-PO-1113,מגה-טק חומרה,מסך מחשב 27 אינץ',28,1139.37,2026-10-05
-PO-1114,נץ מערכות מידע,חבילת נייר צילום A4,5,106.78,2026-09-27
-PO-1115,דלתא אספקה טכנית,נתב אלחוטי ארגוני,3,983.89,2026-10-19
-PO-1116,דלתא אספקה טכנית,אוזניות מבטלות רעשים,2,543.02,2026-09-20
-PO-1117,דלתא אספקה טכנית,חבילת נייר צילום A4,36,112.72,2026-10-05
-PO-1118,מגה-טק חומרה,אוזניות מבטלות רעשים,16,508.19,2026-10-02
-PO-1119,"אלפא ציוד משרדי בע""מ",חבילת נייר צילום A4,23,111.86,2026-10-22
-PO-1120,דלתא אספקה טכנית,תחנת עגינה USB-C,31,708.53,2026-10-10
-PO-1121,"אלפא ציוד משרדי בע""מ",חבילת נייר צילום A4,39,110.71,2026-09-02
-PO-1122,טכנו-ספליי פתרונות,חבילת נייר צילום A4,10,114.04,2026-09-12
-PO-1123,"אלפא ציוד משרדי בע""מ",כיסא ארגונומי,26,1326.69,2026-09-30
-PO-1124,פרימיום תעשיות,מדפסת לייזר משרדית,26,1848.09,2026-10-31
-PO-1125,דלתא אספקה טכנית,כיסא ארגונומי,7,1345.99,2026-10-18
-PO-1126,"אלפא ציוד משרדי בע""מ",מדפסת לייזר משרדית,16,1918.38,2026-10-20
-PO-1127,"אלפא ציוד משרדי בע""מ",מחשב נייד עסקי,17,4073.73,2026-09-02
-PO-1128,גלובל לוגיסטיקה ורכש,מקלדת ועכבר אלחוטיים,10,239.37,2026-09-08
-PO-1129,מגה-טק חומרה,אוזניות מבטלות רעשים,18,533.88,2026-09-11
-PO-1130,טכנו-ספליי פתרונות,תחנת עגינה USB-C,21,653.35,2026-09-02
-PO-1131,אופיס-ליין שיווק,נתב אלחוטי ארגוני,26,940.18,2026-10-16
-PO-1132,מגה-טק חומרה,מסך מחשב 27 אינץ',39,1171.92,2026-10-11
-PO-1133,מגה-טק חומרה,מסך מחשב 27 אינץ',21,1190.28,2026-10-09
-PO-1134,טכנו-ספליי פתרונות,נתב אלחוטי ארגוני,4,935.48,2026-09-28
-PO-1135,פרימיום תעשיות,מסך מחשב 27 אינץ',34,1166.97,2026-09-01
-PO-1136,דלתא אספקה טכנית,אוזניות מבטלות רעשים,8,516.54,2026-09-24
-PO-1137,נץ מערכות מידע,תחנת עגינה USB-C,29,657.98,2026-10-04
-PO-1138,אופיס-ליין שיווק,נתב אלחוטי ארגוני,36,976.09,2026-09-30
-PO-1139,דלתא אספקה טכנית,נתב אלחוטי ארגוני,19,933.12,2026-09-16
-PO-1140,טכנו-ספליי פתרונות,כיסא ארגונומי,30,1315.42,2026-09-30
-PO-1141,דלתא אספקה טכנית,מדפסת לייזר משרדית,3,1888.92,2026-09-21
-PO-1142,גלובל לוגיסטיקה ורכש,אוזניות מבטלות רעשים,15,512.45,2026-09-17
-PO-1143,פרימיום תעשיות,כיסא ארגונומי,40,1377.16,2026-09-18
-PO-1144,"אלפא ציוד משרדי בע""מ",כונן SSD חיצוני 1TB,14,412.18,2026-10-17
-PO-1145,דלתא אספקה טכנית,אוזניות מבטלות רעשים,37,533.42,2026-10-15
-PO-1146,נץ מערכות מידע,אוזניות מבטלות רעשים,30,535.23,2026-09-06
-PO-1147,אופיס-ליין שיווק,מקלדת ועכבר אלחוטיים,27,244.6,2026-09-20
-PO-1148,פרימיום תעשיות,אוזניות מבטלות רעשים,37,521.61,2026-09-28
-PO-1149,פרימיום תעשיות,מדפסת לייזר משרדית,31,1846.7,2026-09-17
-PO-1150,מגה-טק חומרה,מסך מחשב 27 אינץ',14,1128.79,2026-10-18
+PO-1001,Techno-Supply Solutions,Business Laptop,19,4092.85,2026-09-09
+PO-1002,Techno-Supply Solutions,External SSD 1TB,7,433.89,2026-09-03
+PO-1003,Alpha Office Supplies Ltd.,27-inch Computer Monitor,15,1119.26,2026-10-09
+PO-1004,Alpha Office Supplies Ltd.,External SSD 1TB,14,439.29,2026-10-15
+PO-1005,Delta Technical Supply,Wireless Keyboard & Mouse,30,242.14,2026-10-22
+PO-1006,Alpha Office Supplies Ltd.,USB-C Docking Station,29,669.14,2026-09-10
+PO-1007,Mega-Tech Hardware,Office Laser Printer,8,1813.03,2026-09-07
+PO-1008,Premium Industries,Office Laser Printer,40,1845.49,2026-09-03
+PO-1009,Hawk Information Systems,External SSD 1TB,9,450.34,2026-09-25
+PO-1010,Techno-Supply Solutions,External SSD 1TB,20,444.16,2026-10-10
+PO-1011,Premium Industries,Enterprise Wireless Router,14,969.43,2026-09-03
+PO-1012,Mega-Tech Hardware,Ergonomic Chair,7,1397.97,2026-10-26
+PO-1013,Techno-Supply Solutions,A4 Copy Paper Pack,19,109.49,2026-10-24
+PO-1014,Premium Industries,USB-C Docking Station,25,670.16,2026-10-13
+PO-1015,Office-Line Marketing,27-inch Computer Monitor,40,1165.52,2026-10-05
+PO-1016,Mega-Tech Hardware,USB-C Docking Station,31,671.8,2026-10-30
+PO-1017,Mega-Tech Hardware,Office Laser Printer,5,1838.79,2026-09-03
+PO-1018,Premium Industries,A4 Copy Paper Pack,19,105.23,2026-10-29
+PO-1019,Premium Industries,Wireless Keyboard & Mouse,33,237.5,2026-10-29
+PO-1020,Hawk Information Systems,USB-C Docking Station,18,655.49,2026-10-18
+PO-1021,Office-Line Marketing,Enterprise Wireless Router,29,987.79,2026-09-26
+PO-1022,Premium Industries,Wireless Keyboard & Mouse,10,240.23,2026-09-06
+PO-1023,Alpha Office Supplies Ltd.,27-inch Computer Monitor,11,1164.66,2026-10-21
+PO-1024,Delta Technical Supply,Enterprise Wireless Router,6,939.05,2026-10-09
+PO-1025,Hawk Information Systems,External SSD 1TB,18,450.26,2026-10-26
+PO-1026,Alpha Office Supplies Ltd.,27-inch Computer Monitor,36,1178.85,2026-10-20
+PO-1027,Premium Industries,27-inch Computer Monitor,20,1142.5,2026-09-30
+PO-1028,Alpha Office Supplies Ltd.,Ergonomic Chair,34,1385.36,2026-10-03
+PO-1029,Techno-Supply Solutions,Ergonomic Chair,34,1364.71,2026-09-10
+PO-1030,Premium Industries,USB-C Docking Station,36,710.84,2026-10-30
+PO-1031,Alpha Office Supplies Ltd.,Enterprise Wireless Router,22,948.92,2026-09-08
+PO-1032,Premium Industries,Ergonomic Chair,17,1290.32,2026-10-27
+PO-1033,Techno-Supply Solutions,27-inch Computer Monitor,33,1186.34,2026-10-19
+PO-1034,Global Logistics & Procurement,USB-C Docking Station,32,710.39,2026-09-11
+PO-1035,Office-Line Marketing,External SSD 1TB,40,426.69,2026-09-14
+PO-1036,Mega-Tech Hardware,Ergonomic Chair,27,1416.85,2026-10-12
+PO-1037,Premium Industries,Noise-Canceling Headphones,35,517.48,2026-09-16
+PO-1038,Mega-Tech Hardware,27-inch Computer Monitor,23,1094.92,2026-10-06
+PO-1039,Mega-Tech Hardware,Enterprise Wireless Router,16,903.18,2026-10-16
+PO-1040,Alpha Office Supplies Ltd.,Wireless Keyboard & Mouse,6,249.73,2026-10-26
+PO-1041,Premium Industries,27-inch Computer Monitor,34,1119.87,2026-10-13
+PO-1042,Hawk Information Systems,Wireless Keyboard & Mouse,36,231.18,2026-10-30
+PO-1043,Hawk Information Systems,Wireless Keyboard & Mouse,32,247.38,2026-09-13
+PO-1044,Techno-Supply Solutions,27-inch Computer Monitor,29,1133.24,2026-09-27
+PO-1045,Hawk Information Systems,Business Laptop,8,4015.46,2026-10-17
+PO-1046,Premium Industries,27-inch Computer Monitor,17,1114.53,2026-10-05
+PO-1047,Hawk Information Systems,USB-C Docking Station,29,658.48,2026-09-30
+PO-1048,Mega-Tech Hardware,27-inch Computer Monitor,30,1185.42,2026-10-25
+PO-1049,Techno-Supply Solutions,Business Laptop,36,4341.13,2026-09-06
+PO-1050,Mega-Tech Hardware,USB-C Docking Station,28,679.02,2026-09-14
+PO-1051,Delta Technical Supply,Business Laptop,12,4149.17,2026-09-25
+PO-1052,Office-Line Marketing,Noise-Canceling Headphones,20,516.0,2026-10-17
+PO-1053,Hawk Information Systems,USB-C Docking Station,14,666.18,2026-09-04
+PO-1054,Alpha Office Supplies Ltd.,Office Laser Printer,5,1804.98,2026-10-01
+PO-1055,Global Logistics & Procurement,Business Laptop,34,4023.65,2026-09-12
+PO-1056,Techno-Supply Solutions,Enterprise Wireless Router,6,966.65,2026-09-16
+PO-1057,Delta Technical Supply,27-inch Computer Monitor,38,1120.81,2026-10-09
+PO-1058,Alpha Office Supplies Ltd.,Enterprise Wireless Router,7,942.33,2026-10-08
+PO-1059,Premium Industries,Ergonomic Chair,15,1372.91,2026-09-21
+PO-1060,Mega-Tech Hardware,Ergonomic Chair,27,1300.17,2026-10-12
+PO-1061,Office-Line Marketing,Noise-Canceling Headphones,22,542.31,2026-10-30
+PO-1062,Techno-Supply Solutions,Business Laptop,31,4250.89,2026-10-07
+PO-1063,Techno-Supply Solutions,27-inch Computer Monitor,36,1117.01,2026-09-17
+PO-1064,Global Logistics & Procurement,Office Laser Printer,6,1961.68,2026-09-24
+PO-1065,Office-Line Marketing,USB-C Docking Station,30,702.69,2026-10-16
+PO-1066,Office-Line Marketing,Enterprise Wireless Router,35,903.24,2026-10-23
+PO-1067,Office-Line Marketing,27-inch Computer Monitor,10,1122.91,2026-10-27
+PO-1068,Techno-Supply Solutions,External SSD 1TB,11,420.21,2026-10-09
+PO-1069,Mega-Tech Hardware,Office Laser Printer,15,1925.44,2026-10-25
+PO-1070,Office-Line Marketing,External SSD 1TB,33,419.3,2026-10-29
+PO-1071,Alpha Office Supplies Ltd.,27-inch Computer Monitor,29,1187.88,2026-09-03
+PO-1072,Alpha Office Supplies Ltd.,Office Laser Printer,10,1915.91,2026-09-17
+PO-1073,Global Logistics & Procurement,Noise-Canceling Headphones,37,530.69,2026-10-06
+PO-1074,Alpha Office Supplies Ltd.,27-inch Computer Monitor,6,1201.18,2026-10-15
+PO-1075,Global Logistics & Procurement,External SSD 1TB,4,444.39,2026-10-08
+PO-1076,Global Logistics & Procurement,A4 Copy Paper Pack,10,104.96,2026-09-24
+PO-1077,Alpha Office Supplies Ltd.,Office Laser Printer,15,1924.41,2026-10-13
+PO-1078,Techno-Supply Solutions,Office Laser Printer,37,1962.6,2026-09-27
+PO-1079,Global Logistics & Procurement,Wireless Keyboard & Mouse,12,251.43,2026-10-22
+PO-1080,Global Logistics & Procurement,A4 Copy Paper Pack,3,106.47,2026-10-30
+PO-1081,Premium Industries,A4 Copy Paper Pack,17,107.43,2026-10-21
+PO-1082,Techno-Supply Solutions,A4 Copy Paper Pack,4,113.94,2026-09-15
+PO-1083,Mega-Tech Hardware,Noise-Canceling Headphones,24,509.87,2026-10-21
+PO-1084,Mega-Tech Hardware,Wireless Keyboard & Mouse,3,243.84,2026-09-26
+PO-1085,Premium Industries,Ergonomic Chair,6,1413.03,2026-09-18
+PO-1086,Premium Industries,External SSD 1TB,27,437.72,2026-10-24
+PO-1087,Premium Industries,Business Laptop,9,4358.36,2026-09-17
+PO-1088,Global Logistics & Procurement,Enterprise Wireless Router,18,906.13,2026-10-09
+PO-1089,Delta Technical Supply,Office Laser Printer,22,1877.98,2026-10-03
+PO-1090,Techno-Supply Solutions,A4 Copy Paper Pack,38,106.59,2026-09-03
+PO-1091,Delta Technical Supply,Business Laptop,35,4378.74,2026-10-05
+PO-1092,Mega-Tech Hardware,Office Laser Printer,29,1808.73,2026-10-13
+PO-1093,Premium Industries,Enterprise Wireless Router,22,965.52,2026-09-08
+PO-1094,Office-Line Marketing,External SSD 1TB,21,437.18,2026-09-21
+PO-1095,Delta Technical Supply,Ergonomic Chair,37,1299.68,2026-09-27
+PO-1096,Delta Technical Supply,USB-C Docking Station,38,666.46,2026-10-06
+PO-1097,Alpha Office Supplies Ltd.,Ergonomic Chair,20,1310.87,2026-10-21
+PO-1098,Premium Industries,Noise-Canceling Headphones,30,516.99,2026-09-14
+PO-1099,Hawk Information Systems,USB-C Docking Station,7,665.3,2026-10-13
+PO-1100,Premium Industries,27-inch Computer Monitor,17,1169.87,2026-09-15
+PO-1101,Mega-Tech Hardware,USB-C Docking Station,3,649.14,2026-10-01
+PO-1102,Techno-Supply Solutions,Noise-Canceling Headphones,28,540.08,2026-10-07
+PO-1103,Mega-Tech Hardware,A4 Copy Paper Pack,33,108.9,2026-09-10
+PO-1104,Alpha Office Supplies Ltd.,27-inch Computer Monitor,29,1117.67,2026-10-22
+PO-1105,Hawk Information Systems,Business Laptop,37,4094.66,2026-10-25
+PO-1106,Techno-Supply Solutions,Noise-Canceling Headphones,10,535.67,2026-10-13
+PO-1107,Premium Industries,Noise-Canceling Headphones,34,516.19,2026-10-29
+PO-1108,Hawk Information Systems,USB-C Docking Station,32,676.6,2026-10-19
+PO-1109,Mega-Tech Hardware,Ergonomic Chair,35,1347.92,2026-09-16
+PO-1110,Office-Line Marketing,Noise-Canceling Headphones,6,531.1,2026-09-16
+PO-1111,Office-Line Marketing,Office Laser Printer,22,1964.28,2026-09-06
+PO-1112,Global Logistics & Procurement,USB-C Docking Station,16,672.05,2026-09-10
+PO-1113,Mega-Tech Hardware,27-inch Computer Monitor,28,1139.37,2026-10-05
+PO-1114,Hawk Information Systems,A4 Copy Paper Pack,5,106.78,2026-09-27
+PO-1115,Delta Technical Supply,Enterprise Wireless Router,3,983.89,2026-10-19
+PO-1116,Delta Technical Supply,Noise-Canceling Headphones,2,543.02,2026-09-20
+PO-1117,Delta Technical Supply,A4 Copy Paper Pack,36,112.72,2026-10-05
+PO-1118,Mega-Tech Hardware,Noise-Canceling Headphones,16,508.19,2026-10-02
+PO-1119,Alpha Office Supplies Ltd.,A4 Copy Paper Pack,23,111.86,2026-10-22
+PO-1120,Delta Technical Supply,USB-C Docking Station,31,708.53,2026-10-10
+PO-1121,Alpha Office Supplies Ltd.,A4 Copy Paper Pack,39,110.71,2026-09-02
+PO-1122,Techno-Supply Solutions,A4 Copy Paper Pack,10,114.04,2026-09-12
+PO-1123,Alpha Office Supplies Ltd.,Ergonomic Chair,26,1326.69,2026-09-30
+PO-1124,Premium Industries,Office Laser Printer,26,1848.09,2026-10-31
+PO-1125,Delta Technical Supply,Ergonomic Chair,7,1345.99,2026-10-18
+PO-1126,Alpha Office Supplies Ltd.,Office Laser Printer,16,1918.38,2026-10-20
+PO-1127,Alpha Office Supplies Ltd.,Business Laptop,17,4073.73,2026-09-02
+PO-1128,Global Logistics & Procurement,Wireless Keyboard & Mouse,10,239.37,2026-09-08
+PO-1129,Mega-Tech Hardware,Noise-Canceling Headphones,18,533.88,2026-09-11
+PO-1130,Techno-Supply Solutions,USB-C Docking Station,21,653.35,2026-09-02
+PO-1131,Office-Line Marketing,Enterprise Wireless Router,26,940.18,2026-10-16
+PO-1132,Mega-Tech Hardware,27-inch Computer Monitor,39,1171.92,2026-10-11
+PO-1133,Mega-Tech Hardware,27-inch Computer Monitor,21,1190.28,2026-10-09
+PO-1134,Techno-Supply Solutions,Enterprise Wireless Router,4,935.48,2026-09-28
+PO-1135,Premium Industries,27-inch Computer Monitor,34,1166.97,2026-09-01
+PO-1136,Delta Technical Supply,Noise-Canceling Headphones,8,516.54,2026-09-24
+PO-1137,Hawk Information Systems,USB-C Docking Station,29,657.98,2026-10-04
+PO-1138,Office-Line Marketing,Enterprise Wireless Router,36,976.09,2026-09-30
+PO-1139,Delta Technical Supply,Enterprise Wireless Router,19,933.12,2026-09-16
+PO-1140,Techno-Supply Solutions,Ergonomic Chair,30,1315.42,2026-09-30
+PO-1141,Delta Technical Supply,Office Laser Printer,3,1888.92,2026-09-21
+PO-1142,Global Logistics & Procurement,Noise-Canceling Headphones,15,512.45,2026-09-17
+PO-1143,Premium Industries,Ergonomic Chair,40,1377.16,2026-09-18
+PO-1144,Alpha Office Supplies Ltd.,External SSD 1TB,14,412.18,2026-10-17
+PO-1145,Delta Technical Supply,Noise-Canceling Headphones,37,533.42,2026-10-15
+PO-1146,Hawk Information Systems,Noise-Canceling Headphones,30,535.23,2026-09-06
+PO-1147,Office-Line Marketing,Wireless Keyboard & Mouse,27,244.6,2026-09-20
+PO-1148,Premium Industries,Noise-Canceling Headphones,37,521.61,2026-09-28
+PO-1149,Premium Industries,Office Laser Printer,31,1846.7,2026-09-17
+PO-1150,Mega-Tech Hardware,27-inch Computer Monitor,14,1128.79,2026-10-18

@@ -22,15 +22,16 @@ PROVIDERS = {
         "skip_words": ["whisper", "guard", "tts", "playai", "distil"],
         "preferred_models": [
             "openai/gpt-oss-120b",
-            "llama-3.3-70b-versatile",
-            "llama-3.1-8b-instant",
+            "openai/gpt-oss-20b",
         ],
     },
     "Google AI Studio": {
         "env_key": "GEMINI_API_KEY",
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "skip_words": ["embedding", "imagen", "veo", "tts", "audio", "aqa"],
-        "preferred_models": ["gemini-2.5-flash", "gemini-2.0-flash"],
+        "preferred_models": [
+            "gemma-4-26b-a4b-it",
+        ],
     },
 }
 
