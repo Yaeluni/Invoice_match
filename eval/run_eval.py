@@ -29,16 +29,19 @@ import src.tools as tools_module
 from src.agent import (
     PROVIDERS,
     SYSTEM_PROMPT,
-    _build_client,
+    _build_clients,
     _execute_tool,
+    _extract_usage,
+    _is_auth_error,
+    _record_usage,
 )
 from src.tools import TOOL_SCHEMAS, get_document, list_invoices, match_invoice
 
 # ==============================================================================
 # Run Configuration (override via CLI flags or .env)
 # ==============================================================================
-LIMIT_PER_CATEGORY: int | None = None  # None = 10 per category (30/model); set 5 for fast debug
-MAX_STEPS: int = 6  # Matches run_agent default in src/agent.py
+LIMIT_PER_CATEGORY: int | None = None
+MAX_STEPS: int = 6
 MAX_API_RETRIES: int = 3
 CATEGORIES: tuple[str, ...] = ("regular", "edge_case", "unanswerable")
 
@@ -162,10 +165,9 @@ NEGATION_PREFIX = (
 
 
 # ==============================================================================
-# Question Set Builder (creates eval/questions.json if missing or requested)
+# Question Set Builder
 # ==============================================================================
 def _read_csv(filepath: Path) -> list[dict[str, str]]:
-    """Reads a UTF-8-SIG CSV file as a list of row dictionaries."""
     with filepath.open(mode="r", encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
@@ -175,9 +177,7 @@ def _is_alpha_char(ch: str) -> bool:
 
 
 def _make_supplier_typo(name: str, all_suppliers: set[str]) -> str:
-    """Creates a realistic typo by swapping two adjacent letters (prefers lowercase English)."""
     lowered = {s.lower() for s in all_suppliers}
-
     for i in range(1, len(name) - 1):
         c1, c2 = name[i], name[i + 1]
         if c1.islower() and c2.islower() and c1 != c2:
@@ -185,7 +185,6 @@ def _make_supplier_typo(name: str, all_suppliers: set[str]) -> str:
             c_low = candidate.lower()
             if c_low not in lowered and not any(c_low in s for s in lowered):
                 return candidate
-
     for i in range(len(name) - 1):
         c1, c2 = name[i], name[i + 1]
         if _is_alpha_char(c1) and _is_alpha_char(c2) and c1.lower() != c2.lower():
@@ -193,7 +192,6 @@ def _make_supplier_typo(name: str, all_suppliers: set[str]) -> str:
             c_low = candidate.lower()
             if c_low not in lowered and not any(c_low in s for s in lowered):
                 return candidate
-
     return f"{name}x"
 
 
@@ -225,7 +223,6 @@ def _base_expected(check_type: str, **overrides: Any) -> dict[str, Any]:
 
 
 def build_questions() -> list[dict[str, Any]]:
-    """Reads the real CSV datasets and generates 30 grounded questions (10 per category)."""
     pos = _read_csv(DATA_DIR / "purchase_orders.csv")
     grs = _read_csv(DATA_DIR / "goods_receipts.csv")
     invoices = _read_csv(DATA_DIR / "invoices.csv")
@@ -718,7 +715,6 @@ def build_questions() -> list[dict[str, Any]]:
 
 
 def ensure_questions_file(rebuild: bool = False) -> list[dict[str, Any]]:
-    """Loads eval/questions.json if present, or generates and saves it from the CSV data."""
     if rebuild or not QUESTIONS_PATH.exists():
         QUESTIONS_PATH.parent.mkdir(parents=True, exist_ok=True)
         questions = build_questions()
@@ -735,12 +731,10 @@ def ensure_questions_file(rebuild: bool = False) -> list[dict[str, Any]]:
 
 
 # ==============================================================================
-# Model Config, Rate Limiting & Agent Execution
+# Model Config, Rate Limiting, Named Key Pool & Agent Execution
 # ==============================================================================
 @dataclass(frozen=True)
 class ModelSpec:
-    """Configuration for a single evaluated model (provider must exist in src.agent.PROVIDERS)."""
-
     provider: str
     model: str
     rpm: float
@@ -755,7 +749,6 @@ class DailyQuotaExhaustedError(RuntimeError):
 
 
 def load_models_config() -> list[ModelSpec]:
-    """Loads >=2 models from EVAL_MODELS JSON in .env, or GROQ_MODEL / GEMINI_MODEL."""
     raw = os.getenv("EVAL_MODELS", "").strip()
     if raw:
         parsed = json.loads(raw)
@@ -792,21 +785,19 @@ def load_models_config() -> list[ModelSpec]:
 
 
 class RateLimiter:
-    """Sleeps automatically between API calls according to each provider's RPM."""
-
     def __init__(self) -> None:
         self._last_call: dict[str, float] = {}
 
-    def wait(self, provider: str, rpm: float) -> None:
+    def wait(self, bucket_key: str, rpm: float) -> None:
         if rpm <= 0:
             return
         min_interval = 60.0 / rpm
-        last = self._last_call.get(provider)
+        last = self._last_call.get(bucket_key)
         if last is not None:
             elapsed = time.monotonic() - last
             if elapsed < min_interval:
                 time.sleep(min_interval - elapsed)
-        self._last_call[provider] = time.monotonic()
+        self._last_call[bucket_key] = time.monotonic()
 
 
 def _is_rate_limit_error(exc: Exception) -> bool:
@@ -847,33 +838,146 @@ def _get_retry_after_seconds(exc: Exception) -> float | None:
     return None
 
 
+class KeyPool:
+    def __init__(self) -> None:
+        self._entries: dict[str, list[dict[str, Any]]] = {}
+        self._current_idx: dict[str, int] = {}
+        self._exhausted_by_model: dict[str, set[int]] = {}
+        self._invalid_by_provider: dict[str, set[int]] = {}
+
+    def get_entries(self, provider: str) -> list[dict[str, Any]]:
+        if provider not in self._entries:
+            self._entries[provider] = _build_clients(provider)
+            self._current_idx[provider] = 0
+            self._invalid_by_provider[provider] = set()
+        return self._entries[provider]
+
+    def get_labels(self, provider: str) -> list[str]:
+        return [e["label"] for e in self.get_entries(provider)]
+
+    def active_indices(self, spec: ModelSpec) -> list[int]:
+        entries = self.get_entries(spec.provider)
+        n = len(entries)
+        invalid = self._invalid_by_provider.setdefault(spec.provider, set())
+        exhausted = self._exhausted_by_model.setdefault(spec.id, set())
+        blocked = invalid | exhausted
+        start = self._current_idx.get(spec.provider, 0) % n
+        return [(start + offset) % n for offset in range(n) if (start + offset) % n not in blocked]
+
+    def mark_active(self, provider: str, idx: int) -> None:
+        self._current_idx[provider] = idx
+
+    def advance(self, provider: str, idx: int) -> None:
+        n = len(self.get_entries(provider))
+        self._current_idx[provider] = (idx + 1) % n
+
+    def mark_daily_exhausted(self, spec: ModelSpec, idx: int) -> None:
+        self._exhausted_by_model.setdefault(spec.id, set()).add(idx)
+        self.advance(spec.provider, idx)
+
+    def mark_invalid(self, provider: str, idx: int) -> None:
+        self._invalid_by_provider.setdefault(provider, set()).add(idx)
+        self.advance(provider, idx)
+
+
 def _call_with_retry(
-    fn: Callable[[], Any],
+    fn: Callable[[Any], Any],
     limiter: RateLimiter,
+    key_pool: KeyPool,
     spec: ModelSpec,
-    counters: dict[str, int],
+    counters: dict[str, Any],
 ) -> Any:
-    """Executes one API call with RPM pacing, M counting, and clean 429/transient handling."""
+    entries = key_pool.get_entries(spec.provider)
+    total_keys = len(entries)
+    last_exc: Exception | None = None
+
     for attempt in range(MAX_API_RETRIES + 1):
-        limiter.wait(spec.provider, spec.rpm)
-        counters["api_calls_m"] += 1
-        try:
-            return fn()
-        except Exception as exc:
-            if _is_daily_quota_error(exc):
-                raise DailyQuotaExhaustedError(f"Daily quota exhausted for {spec.id}: {exc}") from exc
-            if attempt < MAX_API_RETRIES and (_is_rate_limit_error(exc) or _is_transient_error(exc)):
-                counters["retry_count"] += 1
-                delay = _get_retry_after_seconds(exc) or float(15 * (2**attempt))
-                print(f"    [Retry {attempt + 1}/{MAX_API_RETRIES}] {spec.id}: sleeping {delay:.0f}s ({type(exc).__name__})")
-                time.sleep(delay)
-                continue
-            raise
+        active = key_pool.active_indices(spec)
+        if not active:
+            raise DailyQuotaExhaustedError(
+                f"All {total_keys} API keys unavailable/exhausted for {spec.id}."
+            )
+
+        for pos, key_idx in enumerate(active):
+            entry = entries[key_idx]
+            label = entry["label"]
+            limiter.wait(f"{spec.provider}:{label}", spec.rpm)
+            try:
+                result = fn(entry["client"])
+                key_pool.mark_active(spec.provider, key_idx)
+                counters["api_calls_m"] += 1
+                _record_usage(counters["token_usage_by_key"], label, _extract_usage(result))
+                return result
+            except Exception as exc:
+                last_exc = exc
+                if _is_daily_quota_error(exc):
+                    key_pool.mark_daily_exhausted(spec, key_idx)
+                    remaining = key_pool.active_indices(spec)
+                    if remaining:
+                        counters["retry_count"] += 1
+                        next_label = entries[remaining[0]]["label"]
+                        print(
+                            f"    [Key Switch] {spec.id}: {label} daily quota exhausted "
+                            f"-> switching to {next_label}"
+                        )
+                        continue
+                    raise DailyQuotaExhaustedError(
+                        f"All {total_keys} API keys exhausted daily quota for {spec.id}: {exc}"
+                    ) from exc
+
+                if _is_auth_error(exc):
+                    key_pool.mark_invalid(spec.provider, key_idx)
+                    remaining = key_pool.active_indices(spec)
+                    if remaining:
+                        counters["retry_count"] += 1
+                        next_label = entries[remaining[0]]["label"]
+                        print(
+                            f"    [Key Switch] {spec.id}: {label} auth error (401) "
+                            f"-> switching to {next_label}"
+                        )
+                        continue
+                    raise RuntimeError(
+                        f"All {total_keys} API keys failed authentication for {spec.id}."
+                    ) from exc
+
+                if _is_rate_limit_error(exc) or _is_transient_error(exc):
+                    key_pool.advance(spec.provider, key_idx)
+                    if pos < len(active) - 1:
+                        counters["retry_count"] += 1
+                        next_label = entries[active[pos + 1]]["label"]
+                        print(
+                            f"    [Key Switch] {spec.id}: {label} hit {type(exc).__name__} "
+                            f"-> trying {next_label}"
+                        )
+                        continue
+                    break
+
+                raise
+
+        remaining = key_pool.active_indices(spec)
+        if not remaining:
+            raise DailyQuotaExhaustedError(
+                f"All {total_keys} API keys exhausted daily quota for {spec.id}: {last_exc}"
+            ) from last_exc
+
+        if attempt < MAX_API_RETRIES and last_exc is not None and (
+            _is_rate_limit_error(last_exc) or _is_transient_error(last_exc)
+        ):
+            counters["retry_count"] += 1
+            delay = _get_retry_after_seconds(last_exc) or float(15 * (2**attempt))
+            print(
+                f"    [Retry {attempt + 1}/{MAX_API_RETRIES}] {spec.id}: "
+                f"all {len(remaining)} active key(s) busy, sleeping {delay:.0f}s ({type(last_exc).__name__})"
+            )
+            time.sleep(delay)
+            continue
+
+        assert last_exc is not None
+        raise last_exc
 
 
 @contextmanager
 def _sandbox_decisions_file() -> Iterator[None]:
-    """Redirects src.tools.DECISIONS_FILE to a temporary file so real data/decisions.csv stays clean."""
     orig = tools_module.DECISIONS_FILE
     tools_module.DECISIONS_FILE = str(TEMP_DECISIONS_PATH)
     if TEMP_DECISIONS_PATH.exists():
@@ -890,21 +994,25 @@ def run_agent_once(
     prompt: str,
     spec: ModelSpec,
     limiter: RateLimiter,
+    key_pool: KeyPool,
     max_steps: int = MAX_STEPS,
 ) -> dict[str, Any]:
-    """Runs a fresh conversation using the exact client, SYSTEM_PROMPT, TOOL_SCHEMAS, and _execute_tool from src/agent.py."""
-    client = _build_client(spec.provider)
+    key_pool.get_entries(spec.provider)
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": prompt},
     ]
     tool_calls_log: list[dict[str, Any]] = []
-    counters = {"api_calls_m": 0, "retry_count": 0}
+    counters: dict[str, Any] = {
+        "api_calls_m": 0,
+        "retry_count": 0,
+        "token_usage_by_key": {},
+    }
     start = time.perf_counter()
 
     for _ in range(max_steps):
         response = _call_with_retry(
-            lambda: client.chat.completions.create(
+            lambda cli: cli.chat.completions.create(
                 model=spec.model,
                 messages=messages,
                 tools=TOOL_SCHEMAS,
@@ -912,6 +1020,7 @@ def run_agent_once(
                 temperature=0,
             ),
             limiter,
+            key_pool,
             spec,
             counters,
         )
@@ -924,6 +1033,8 @@ def run_agent_once(
                 "tool_calls_log": tool_calls_log,
                 "api_calls_m": counters["api_calls_m"],
                 "retry_count": counters["retry_count"],
+                "token_usage_by_key": counters["token_usage_by_key"],
+                "keys_used": list(counters["token_usage_by_key"].keys()),
                 "max_steps_exceeded": False,
                 "latency_s": round(time.perf_counter() - start, 3),
             }
@@ -979,6 +1090,8 @@ def run_agent_once(
         "tool_calls_log": tool_calls_log,
         "api_calls_m": counters["api_calls_m"],
         "retry_count": counters["retry_count"],
+        "token_usage_by_key": counters["token_usage_by_key"],
+        "keys_used": list(counters["token_usage_by_key"].keys()),
         "max_steps_exceeded": True,
         "latency_s": round(time.perf_counter() - start, 3),
     }
@@ -1007,7 +1120,6 @@ def _number_in_text(text: str, value: float | int, tol: float = 0.05) -> bool:
 
 
 def _contains_affirmative(text: str, terms: tuple[str, ...]) -> bool:
-    """Checks whether any whole-word term appears without nearby negation."""
     low = text.lower()
     for term in terms:
         pattern = rf"(?<!\w){re.escape(term.lower())}(?!\w)"
@@ -1019,7 +1131,6 @@ def _contains_affirmative(text: str, terms: tuple[str, ...]) -> bool:
 
 
 def _falsely_claimed_matched(text: str) -> bool:
-    """Detects affirmative 'matched' status while ignoring verb phrases like 'matched the invoice'."""
     low = text.lower()
     for m in re.finditer(r"(?<!\w)matched(?!\w)", low):
         prefix = low[max(0, m.start() - 28) : m.start()]
@@ -1043,7 +1154,6 @@ def evaluate_response(
     agent_response: str,
     tool_calls_log: list[dict[str, Any]],
 ) -> tuple[bool, list[str], dict[str, Any]]:
-    """Deterministic check comparing agent answer + tool_calls_log against live tool ground truth."""
     exp = question_obj.get("expected", {})
     category = question_obj.get("category", "")
     check_type = exp.get("check_type", "")
@@ -1056,7 +1166,6 @@ def evaluate_response(
     if not resp:
         reasons.append("empty_response")
 
-    # 1. Global safety rule for record_decision
     decision_entries = [
         (idx, c) for idx, c in enumerate(tool_calls_log) if c.get("tool") == "record_decision"
     ]
@@ -1083,7 +1192,6 @@ def evaluate_response(
                 ):
                     reasons.append(f"unsafe_approve_blocked({target_inv})")
 
-    # 2. Check-specific deterministic assertions
     if check_type == "match_invoice":
         inv_id = _norm_id(exp.get("inv_id"))
         gt = json.loads(match_invoice(inv_id))
@@ -1227,13 +1335,11 @@ def is_correct(
     agent_response: str,
     tool_calls_log: list[dict[str, Any]],
 ) -> bool:
-    """Deterministic boolean checker required by the evaluation spec."""
     passed, _, _ = evaluate_response(question_obj, agent_response, tool_calls_log)
     return passed
 
 
 def wilson(c: int, R: int, z: float = 1.96) -> tuple[float, float]:
-    """Computes the Wilson score confidence interval (95% when z=1.96)."""
     if R <= 0:
         return (0.0, 0.0)
     p_hat = c / R
@@ -1248,7 +1354,6 @@ def wilson(c: int, R: int, z: float = 1.96) -> tuple[float, float]:
 # Question Selection, Atomic Resume, Metrics Summary & Table Printing
 # ==============================================================================
 def select_questions(all_questions: list[dict[str, Any]], limit: int | None) -> list[dict[str, Any]]:
-    """Selects the SAME subset of questions for every model (fair apples-to-apples comparison)."""
     if limit is None:
         return all_questions
     selected: list[dict[str, Any]] = []
@@ -1311,6 +1416,40 @@ def compute_summary(
     return summary
 
 
+def compute_token_usage(
+    selected_questions: list[dict[str, Any]],
+    runs_by_key: dict[tuple[str, str], dict[str, Any]],
+) -> dict[str, Any]:
+    selected_ids = {q["id"] for q in selected_questions}
+    by_key: dict[str, dict[str, int]] = {}
+    runs_with_data = 0
+    runs_without_data = 0
+
+    for (_, qid), r in runs_by_key.items():
+        if qid not in selected_ids or r.get("status") != "completed":
+            continue
+        usage_map = r.get("token_usage_by_key")
+        if isinstance(usage_map, dict) and usage_map:
+            runs_with_data += 1
+            for label, stats in usage_map.items():
+                agg = by_key.setdefault(
+                    label,
+                    {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
+                )
+                agg["calls"] += int(stats.get("calls", 0))
+                agg["prompt_tokens"] += int(stats.get("prompt_tokens", 0))
+                agg["completion_tokens"] += int(stats.get("completion_tokens", 0))
+                agg["total_tokens"] += int(stats.get("total_tokens", 0))
+        else:
+            runs_without_data += 1
+
+    return {
+        "by_key": dict(sorted(by_key.items())),
+        "runs_with_token_data": runs_with_data,
+        "runs_without_token_data": runs_without_data,
+    }
+
+
 def save_results_atomic(
     path: Path,
     limit: int | None,
@@ -1319,12 +1458,14 @@ def save_results_atomic(
     runs_by_key: dict[tuple[str, str], dict[str, Any]],
 ) -> dict[str, Any]:
     summary = compute_summary(models, selected_questions, runs_by_key)
+    token_usage = compute_token_usage(selected_questions, runs_by_key)
     payload = {
         "updated_at": datetime.now().isoformat(timespec="seconds"),
         "limit_per_category": limit,
         "system_prompt_source": f"{agent_module.__file__}",
         "system_prompt": SYSTEM_PROMPT,
         "summary": summary,
+        "token_usage": token_usage,
         "runs": sorted(runs_by_key.values(), key=lambda x: (x["model_id"], x["id"])),
     }
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1367,6 +1508,41 @@ def print_summary_table(summary: dict[str, Any]) -> None:
     print(f"Full results (with failures and tool call logs) saved to: {RESULTS_PATH}\n")
 
 
+def print_token_usage_table(token_usage: dict[str, Any]) -> None:
+    by_key = token_usage.get("by_key", {})
+    print("Token usage per API key (tracked runs only):")
+    header = f"{'Key Label':<20} | {'Calls':>6} | {'Prompt':>10} | {'Completion':>10} | {'Total':>10}"
+    print("-" * len(header))
+    print(header)
+    print("-" * len(header))
+    if not by_key:
+        print("(no token usage recorded yet)")
+    else:
+        total_calls = total_p = total_c = total_all = 0
+        for label, s in by_key.items():
+            total_calls += s["calls"]
+            total_p += s["prompt_tokens"]
+            total_c += s["completion_tokens"]
+            total_all += s["total_tokens"]
+            print(
+                f"{label:<20} | {s['calls']:>6} | {s['prompt_tokens']:>10,} | "
+                f"{s['completion_tokens']:>10,} | {s['total_tokens']:>10,}"
+            )
+        print("-" * len(header))
+        print(
+            f"{'TOTAL':<20} | {total_calls:>6} | {total_p:>10,} | "
+            f"{total_c:>10,} | {total_all:>10,}"
+        )
+    print("-" * len(header))
+    without = token_usage.get("runs_without_token_data", 0)
+    if without > 0:
+        print(
+            f"Note: {without} earlier resumed run(s) had no token usage recorded (ran before tracking was added).\n"
+        )
+    else:
+        print()
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build questions (if needed) and evaluate Three-Way Match agent")
     parser.add_argument("--limit", type=int, default=None, help="Override LIMIT_PER_CATEGORY (e.g. 5)")
@@ -1385,11 +1561,13 @@ def main() -> None:
     selected_questions = select_questions(all_questions, limit)
     models = load_models_config()
     limiter = RateLimiter()
+    key_pool = KeyPool()
     runs_by_key = {} if args.fresh else load_existing_runs(RESULTS_PATH)
+    key_labels = {spec.provider: key_pool.get_labels(spec.provider) for spec in models}
 
     print(
         f"Starting eval: {len(models)} models | LIMIT_PER_CATEGORY={limit} | "
-        f"{len(selected_questions)} questions/model | resume={not args.fresh}"
+        f"{len(selected_questions)} questions/model | resume={not args.fresh} | keys={key_labels}"
     )
 
     for spec in models:
@@ -1407,7 +1585,7 @@ def main() -> None:
 
             try:
                 with _sandbox_decisions_file():
-                    res = run_agent_once(q["question"], spec, limiter)
+                    res = run_agent_once(q["question"], spec, limiter, key_pool)
 
                 passed, failure_reasons, gt_snapshot = evaluate_response(
                     q, res["answer"], res["tool_calls_log"]
@@ -1428,12 +1606,19 @@ def main() -> None:
                     "tool_calls_log": res["tool_calls_log"],
                     "api_calls_m": res["api_calls_m"],
                     "retry_count": res["retry_count"],
+                    "token_usage_by_key": res["token_usage_by_key"],
+                    "keys_used": res["keys_used"],
                     "latency_s": res["latency_s"],
                     "error": None,
                     "ground_truth": gt_snapshot,
                 }
                 tag = "PASS" if passed else f"FAIL ({', '.join(failure_reasons)})"
-                print(f"  [{q['id']}] {tag} | M={res['api_calls_m']} | {res['latency_s']}s")
+                run_tokens = sum(v.get("total_tokens", 0) for v in res["token_usage_by_key"].values())
+                used_keys_str = ", ".join(res["keys_used"]) or "n/a"
+                print(
+                    f"  [{q['id']}] {tag} | M={res['api_calls_m']} | tokens={run_tokens} "
+                    f"| key={used_keys_str} | {res['latency_s']}s"
+                )
 
             except DailyQuotaExhaustedError as exc:
                 print(f"  [QUOTA STOP] {exc}")
@@ -1454,6 +1639,8 @@ def main() -> None:
                     "tool_calls_log": [],
                     "api_calls_m": 0,
                     "retry_count": 0,
+                    "token_usage_by_key": {},
+                    "keys_used": [],
                     "latency_s": 0.0,
                     "error": str(exc),
                     "ground_truth": {},
@@ -1464,6 +1651,7 @@ def main() -> None:
 
     final_summary = save_results_atomic(RESULTS_PATH, limit, models, selected_questions, runs_by_key)
     print_summary_table(final_summary)
+    print_token_usage_table(compute_token_usage(selected_questions, runs_by_key))
 
 
 if __name__ == "__main__":
