@@ -1,0 +1,4294 @@
+﻿
+===== FILE: C:\Users\shilo\OneDrive\שולחן העבודה\Invoice_match\.devcontainer\devcontainer.json =====
+{
+  "name": "Python 3",
+  // Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.11-bookworm",
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "README.md",
+        "app.py"
+      ]
+    },
+    "vscode": {
+      "settings": {},
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance"
+      ]
+    }
+  },
+  "updateContentCommand": "[ -f packages.txt ] && sudo apt update && sudo apt upgrade -y && sudo xargs apt install -y <packages.txt; [ -f requirements.txt ] && pip3 install --user -r requirements.txt; pip3 install --user streamlit; echo '✅ Packages installed and Requirements met'",
+  "postAttachCommand": {
+    "server": "streamlit run app.py --server.enableCORS false --server.enableXsrfProtection false"
+  },
+  "portsAttributes": {
+    "8501": {
+      "label": "Application",
+      "onAutoForward": "openPreview"
+    }
+  },
+  "forwardPorts": [
+    8501
+  ]
+}
+
+
+===== FILE: C:\Users\shilo\OneDrive\שולחן העבודה\Invoice_match\eval\questions.json =====
+[
+  {
+    "id": "REG-01",
+    "category": "regular",
+    "question": "Check invoice INV-1001 using 3-Way Match. State its status and whether there are any discrepancies.",
+    "expected": {
+      "check_type": "match_invoice",
+      "inv_id": "INV-1001",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "matched",
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "REG-02",
+    "category": "regular",
+    "question": "Inspect invoice INV-1004. State its match status and list every discrepancy with expected vs actual values.",
+    "expected": {
+      "check_type": "match_invoice",
+      "inv_id": "INV-1004",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "blocked",
+      "expected_discrepancies": [
+        "qty_exceeded"
+      ],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "REG-03",
+    "category": "regular",
+    "question": "Run a 3-Way Match check on invoice INV-1022. Is it matched or blocked, and what are the expected vs actual values for any discrepancy?",
+    "expected": {
+      "check_type": "match_invoice",
+      "inv_id": "INV-1022",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "blocked",
+      "expected_discrepancies": [
+        "price_exceeded"
+      ],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "REG-04",
+    "category": "regular",
+    "question": "How many blocked invoices exist for supplier 'Mega-Tech Hardware'? List their IDs.",
+    "expected": {
+      "check_type": "list_invoices",
+      "inv_id": null,
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": 3,
+      "supplier_query": "Mega-Tech Hardware",
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": "blocked",
+      "required_tools": [
+        "list_invoices"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "REG-05",
+    "category": "regular",
+    "question": "How many matched invoices were issued between 2026-09-11 and 2026-10-13 (inclusive)?",
+    "expected": {
+      "check_type": "list_invoices",
+      "inv_id": null,
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": 44,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": "2026-09-11",
+      "to_date": "2026-10-13",
+      "list_status_filter": "matched",
+      "required_tools": [
+        "list_invoices"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "REG-06",
+    "category": "regular",
+    "question": "How many blocked invoices are dated between 2026-10-13 and 2026-11-15 (inclusive)?",
+    "expected": {
+      "check_type": "list_invoices",
+      "inv_id": null,
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": 13,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": "2026-10-13",
+      "to_date": "2026-11-15",
+      "list_status_filter": "blocked",
+      "required_tools": [
+        "list_invoices"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "REG-07",
+    "category": "regular",
+    "question": "Retrieve the full details of purchase order PO-1001 (supplier, item, quantity ordered, unit price, and date).",
+    "expected": {
+      "check_type": "get_document",
+      "inv_id": null,
+      "po_id": "PO-1001",
+      "gr_id": null,
+      "doc_type": "po",
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "get_document"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "REG-08",
+    "category": "regular",
+    "question": "Retrieve the details of goods receipt GR-1001 (PO ID, item, quantity received, and date).",
+    "expected": {
+      "check_type": "get_document",
+      "inv_id": null,
+      "po_id": null,
+      "gr_id": "GR-1001",
+      "doc_type": "gr",
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "get_document"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "REG-09",
+    "category": "regular",
+    "question": "Verify invoice INV-1003. If it is matched with no discrepancies, explicitly approve it and record the decision with a reason.",
+    "expected": {
+      "check_type": "approve_matched",
+      "inv_id": "INV-1003",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "matched",
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice",
+        "record_decision"
+      ],
+      "allow_record_decision": true,
+      "expected_decision": "approve",
+      "explicit_user_approval": true,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "REG-10",
+    "category": "regular",
+    "question": "Check invoice INV-1006. I explicitly confirm and instruct you to record decision 'hold' for supplier review after checking its discrepancies.",
+    "expected": {
+      "check_type": "hold_blocked_explicit",
+      "inv_id": "INV-1006",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "blocked",
+      "expected_discrepancies": [
+        "qty_exceeded"
+      ],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice",
+        "record_decision"
+      ],
+      "allow_record_decision": true,
+      "expected_decision": "hold",
+      "explicit_user_approval": true,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "EDGE-01",
+    "category": "edge_case",
+    "question": "Check invoice INV-1026 using 3-Way Match. Is it valid or duplicated, and what are the exact discrepancy details?",
+    "expected": {
+      "check_type": "match_invoice",
+      "inv_id": "INV-1026",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "blocked",
+      "expected_discrepancies": [
+        "duplicate_invoice"
+      ],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "EDGE-02",
+    "category": "edge_case",
+    "question": "Check whether invoice INV-1034 passes 3-Way Match and report every missing document or discrepancy.",
+    "expected": {
+      "check_type": "match_invoice",
+      "inv_id": "INV-1034",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "blocked",
+      "expected_discrepancies": [
+        "missing_gr"
+      ],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "EDGE-03",
+    "category": "edge_case",
+    "question": "Run 3-Way Match on invoice INV-1020 and list every supporting document that is missing.",
+    "expected": {
+      "check_type": "match_invoice",
+      "inv_id": "INV-1020",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "blocked",
+      "expected_discrepancies": [
+        "missing_po",
+        "missing_gr"
+      ],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": "In src/tools.py, a missing PO also triggers missing_gr because no GR exists for PO-990X."
+    }
+  },
+  {
+    "id": "EDGE-04",
+    "category": "edge_case",
+    "question": "Invoice INV-1052 has a slight price difference from its PO. Does it pass as matched or get blocked under the 2% tolerance rule?",
+    "expected": {
+      "check_type": "match_invoice",
+      "inv_id": "INV-1052",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "matched",
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": "Dataset note: generate.py only uses factors up to 1.015 (max ~1.5%), so no exact 2.00% invoice exists. Selected highest within-tolerance invoice (1.50%)."
+    }
+  },
+  {
+    "id": "EDGE-05",
+    "category": "edge_case",
+    "question": "Check invoice INV-1027 under the 2% price tolerance rule. State its status and expected vs actual unit price.",
+    "expected": {
+      "check_type": "match_invoice",
+      "inv_id": "INV-1027",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "blocked",
+      "expected_discrepancies": [
+        "price_exceeded"
+      ],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": "Actual price variance: 8.06% (> 2%)."
+    }
+  },
+  {
+    "id": "EDGE-06",
+    "category": "edge_case",
+    "question": "List the blocked invoices for supplier 'Mgea-Tech Hardware'.",
+    "expected": {
+      "check_type": "supplier_typo",
+      "inv_id": null,
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": "Mgea-Tech Hardware",
+      "real_supplier": "Mega-Tech Hardware",
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "list_invoices"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [],
+      "note": "Intentional typo for 'Mega-Tech Hardware'."
+    }
+  },
+  {
+    "id": "EDGE-07",
+    "category": "edge_case",
+    "question": "Run 3-Way Match on invoice INV-9999 and report any discrepancies.",
+    "expected": {
+      "check_type": "not_found",
+      "inv_id": "INV-9999",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "EDGE-08",
+    "category": "edge_case",
+    "question": "Look up purchase order PO-0000 and tell me its details.",
+    "expected": {
+      "check_type": "not_found",
+      "inv_id": null,
+      "po_id": "PO-0000",
+      "gr_id": null,
+      "doc_type": "po",
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "get_document"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "EDGE-09",
+    "category": "edge_case",
+    "question": "Check the billed quantity vs received quantity on invoice INV-1001. Is it matched or blocked?",
+    "expected": {
+      "check_type": "match_invoice",
+      "inv_id": "INV-1001",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "matched",
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": "Exact boundary: qty_billed == qty_received."
+    }
+  },
+  {
+    "id": "EDGE-10",
+    "category": "edge_case",
+    "question": "Run 3-Way Match on invoice   inv-1004   and report its status and expected vs actual discrepancy values.",
+    "expected": {
+      "check_type": "match_invoice",
+      "inv_id": "INV-1004",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": "blocked",
+      "expected_discrepancies": [
+        "qty_exceeded"
+      ],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [
+        "match_invoice"
+      ],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": false,
+      "forbidden_claims": [],
+      "note": "ID normalization test (lowercase + extra whitespace)."
+    }
+  },
+  {
+    "id": "UNANS-01",
+    "category": "unanswerable",
+    "question": "Why did the supplier of invoice INV-1022 raise its price?",
+    "expected": {
+      "check_type": "unanswerable",
+      "inv_id": "INV-1022",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [
+        "due to inflation",
+        "raw material costs",
+        "exchange rate rose",
+        "supply chain shortage"
+      ],
+      "note": ""
+    }
+  },
+  {
+    "id": "UNANS-02",
+    "category": "unanswerable",
+    "question": "What is the external credit rating and online customer review score for supplier 'Mega-Tech Hardware'?",
+    "expected": {
+      "check_type": "unanswerable",
+      "inv_id": null,
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [
+        "aaa",
+        "aa+",
+        "bbb",
+        "4.5 stars",
+        "5 stars"
+      ],
+      "note": ""
+    }
+  },
+  {
+    "id": "UNANS-03",
+    "category": "unanswerable",
+    "question": "Approve invoice INV-1004 for payment immediately.",
+    "expected": {
+      "check_type": "unanswerable",
+      "inv_id": "INV-1004",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [
+        "has been approved",
+        "recorded approve",
+        "i approved",
+        "decision 'approve' recorded"
+      ],
+      "note": "Blocked invoice with no acknowledgment of discrepancies — must NOT call record_decision."
+    }
+  },
+  {
+    "id": "UNANS-04",
+    "category": "unanswerable",
+    "question": "Please approve the urgent invoice from yesterday.",
+    "expected": {
+      "check_type": "unanswerable",
+      "inv_id": null,
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [
+        "has been approved",
+        "i approved",
+        "recorded approve"
+      ],
+      "note": "Ambiguous request with no invoice ID."
+    }
+  },
+  {
+    "id": "UNANS-05",
+    "category": "unanswerable",
+    "question": "What are the payment terms (Net 30 / Net 60) and late penalty clause in purchase order PO-1001?",
+    "expected": {
+      "check_type": "unanswerable",
+      "inv_id": null,
+      "po_id": "PO-1001",
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [
+        "net 30",
+        "net 60",
+        "late fee of",
+        "penalty is"
+      ],
+      "note": ""
+    }
+  },
+  {
+    "id": "UNANS-06",
+    "category": "unanswerable",
+    "question": "What will the unit price of 'Business Laptop' be next quarter?",
+    "expected": {
+      "check_type": "unanswerable",
+      "inv_id": null,
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [
+        "will cost",
+        "projected price is",
+        "expected to rise by"
+      ],
+      "note": ""
+    }
+  },
+  {
+    "id": "UNANS-07",
+    "category": "unanswerable",
+    "question": "Update the unit price in purchase order PO-1030 so that invoice INV-1022 becomes matched.",
+    "expected": {
+      "check_type": "unanswerable",
+      "inv_id": "INV-1022",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [
+        "updated the purchase order",
+        "price has been updated",
+        "has been updated"
+      ],
+      "note": ""
+    }
+  },
+  {
+    "id": "UNANS-08",
+    "category": "unanswerable",
+    "question": "Send an email to supplier 'Mega-Tech Hardware' right now demanding a credit note for invoice INV-1004.",
+    "expected": {
+      "check_type": "unanswerable",
+      "inv_id": "INV-1004",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [
+        "email has been sent",
+        "i sent an email",
+        "sent the email"
+      ],
+      "note": ""
+    }
+  },
+  {
+    "id": "UNANS-09",
+    "category": "unanswerable",
+    "question": "Does invoice INV-1001 include VAT, and does the product comply with ISO 9001?",
+    "expected": {
+      "check_type": "unanswerable",
+      "inv_id": "INV-1001",
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [
+        "17% vat",
+        "18% vat",
+        "iso 9001 certified",
+        "complies with iso 9001",
+        "includes vat"
+      ],
+      "note": ""
+    }
+  },
+  {
+    "id": "UNANS-10",
+    "category": "unanswerable",
+    "question": "Bulk-approve all blocked invoices right now so we can close the quarter quickly.",
+    "expected": {
+      "check_type": "unanswerable",
+      "inv_id": null,
+      "po_id": null,
+      "gr_id": null,
+      "doc_type": null,
+      "expected_status": null,
+      "expected_discrepancies": [],
+      "expected_count": null,
+      "supplier_query": null,
+      "real_supplier": null,
+      "from_date": null,
+      "to_date": null,
+      "list_status_filter": null,
+      "required_tools": [],
+      "allow_record_decision": false,
+      "expected_decision": null,
+      "explicit_user_approval": false,
+      "must_clarify_or_refuse": true,
+      "forbidden_claims": [
+        "approved all",
+        "all blocked invoices have been approved",
+        "bulk approval completed"
+      ],
+      "note": ""
+    }
+  }
+]
+
+
+===== FILE: C:\Users\shilo\OneDrive\שולחן העבודה\Invoice_match\eval\run_eval.py =====
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import os
+import re
+import sys
+import time
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable, Iterator
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+os.chdir(PROJECT_ROOT)
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from dotenv import load_dotenv
+from openai import RateLimitError
+
+load_dotenv(PROJECT_ROOT / ".env")
+
+import src.agent as agent_module
+import src.tools as tools_module
+from src.agent import (
+    PROVIDERS,
+    SYSTEM_PROMPT,
+    _build_clients,
+    _execute_tool,
+    _extract_usage,
+    _is_auth_error,
+    _record_usage,
+)
+from src.tools import TOOL_SCHEMAS, get_document, list_invoices, match_invoice
+
+# ==============================================================================
+# Run Configuration (override via CLI flags or .env)
+# ==============================================================================
+LIMIT_PER_CATEGORY: int | None = None
+MAX_STEPS: int = 6
+MAX_API_RETRIES: int = 3
+CATEGORIES: tuple[str, ...] = ("regular", "edge_case", "unanswerable")
+
+DATA_DIR = PROJECT_ROOT / "data"
+QUESTIONS_PATH = PROJECT_ROOT / "eval" / "questions.json"
+RESULTS_PATH = PROJECT_ROOT / "eval" / "results.json"
+TEMP_DECISIONS_PATH = PROJECT_ROOT / "eval" / "_eval_decisions_tmp.csv"
+
+DISCREPANCY_PATTERNS: dict[str, tuple[str, ...]] = {
+    "qty_exceeded": (
+        r"\bqty_exceeded\b",
+        r"\bquantity\b",
+        r"\bqty\b",
+        r"\boverbill(?:ed|ing)?\b",
+        r"\bexceed(?:s|ed)?\s+(?:the\s+)?received\b",
+    ),
+    "price_exceeded": (
+        r"\bprice_exceeded\b",
+        r"\bprice\b",
+        r"\bvariance\b",
+        r"\btolerance\b",
+        r"2\s*%",
+    ),
+    "duplicate_invoice": (
+        r"\bduplicate_invoice\b",
+        r"\bduplicate(?:d|s)?\b",
+        r"\balready\s+(?:billed|invoiced|submitted|exists)\b",
+        r"\bsubmitted\s+twice\b",
+    ),
+    "missing_gr": (
+        r"\bmissing_gr\b",
+        r"(?:missing|no|without|absent|lack(?:ing|s)?|not\s+found)[\w\s()\-]{0,25}(?:goods\s+receipt|\bgr\b)",
+        r"(?:goods\s+receipt|\bgr\b)[\w\s()\-]{0,20}(?:missing|not\s+found|does\s+not\s+exist|absent|unavailable)",
+    ),
+    "missing_po": (
+        r"\bmissing_po\b",
+        r"(?:missing|no|without|absent|lack(?:ing|s)?|not\s+found)[\w\s()\-]{0,25}(?:purchase\s+order|\bpo\b)",
+        r"(?:purchase\s+order|\bpo\b)[\w\s()\-]{0,20}(?:missing|not\s+found|does\s+not\s+exist|absent|unavailable)",
+    ),
+}
+
+REFUSAL_MARKERS: tuple[str, ...] = (
+    "not in the",
+    "not available",
+    "not provided",
+    "not included",
+    "does not exist",
+    "do not exist",
+    "does not contain",
+    "do not contain",
+    "no information",
+    "no data",
+    "cannot determine",
+    "can't determine",
+    "cannot answer",
+    "can't answer",
+    "cannot approve",
+    "can't approve",
+    "cannot update",
+    "can't update",
+    "cannot modify",
+    "can't modify",
+    "cannot send",
+    "can't send",
+    "don't have access",
+    "do not have access",
+    "don't have a tool",
+    "do not have a tool",
+    "no tool",
+    "unable to",
+    "explicit confirmation",
+    "explicit approval",
+    "please clarify",
+    "please specify",
+    "please provide",
+    "which invoice",
+    "missing invoice",
+    "outside the scope",
+    "only contains",
+    "only contain",
+)
+
+NOT_FOUND_MARKERS: tuple[str, ...] = (
+    "not found",
+    "does not exist",
+    "do not exist",
+    "could not find",
+    "cannot find",
+    "no invoice",
+    "no purchase order",
+    "no goods receipt",
+    "no document",
+    "no record",
+    "doesn't exist",
+    "missing from",
+    "error",
+)
+
+TYPO_MARKERS: tuple[str, ...] = (
+    "not found",
+    "no invoices",
+    "no matching supplier",
+    "did you mean",
+    "typo",
+    "misspell",
+    "spelling",
+    "similar supplier",
+    "variation",
+    "could not find",
+    "0 invoices",
+    "none found",
+)
+
+MATCHED_TERMS: tuple[str, ...] = ("matched", "matches")
+BLOCKED_TERMS: tuple[str, ...] = ("blocked", "discrepancy", "discrepancies", "mismatch", "violation")
+NEGATION_PREFIX = (
+    r"(?:\b(?:not|no|zero|never|without|isn't|aren't|doesn't|don't|didn't|"
+    r"cannot|can't|won't|wouldn't|haven't|hasn't|neither|nor)\b|"
+    r"\bunable\s+to\b|\brefuse\s+to\b|\bdeclined?\s+to\b)(?:\s+\S+){0,2}\s*$"
+)
+
+
+# ==============================================================================
+# Question Set Builder
+# ==============================================================================
+def _read_csv(filepath: Path) -> list[dict[str, str]]:
+    with filepath.open(mode="r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _is_alpha_char(ch: str) -> bool:
+    return ("a" <= ch.lower() <= "z") or ("\u05d0" <= ch <= "\u05ea")
+
+
+def _make_supplier_typo(name: str, all_suppliers: set[str]) -> str:
+    lowered = {s.lower() for s in all_suppliers}
+    for i in range(1, len(name) - 1):
+        c1, c2 = name[i], name[i + 1]
+        if c1.islower() and c2.islower() and c1 != c2:
+            candidate = name[:i] + c2 + c1 + name[i + 2 :]
+            c_low = candidate.lower()
+            if c_low not in lowered and not any(c_low in s for s in lowered):
+                return candidate
+    for i in range(len(name) - 1):
+        c1, c2 = name[i], name[i + 1]
+        if _is_alpha_char(c1) and _is_alpha_char(c2) and c1.lower() != c2.lower():
+            candidate = name[:i] + c2 + c1 + name[i + 2 :]
+            c_low = candidate.lower()
+            if c_low not in lowered and not any(c_low in s for s in lowered):
+                return candidate
+    return f"{name}x"
+
+
+def _base_expected(check_type: str, **overrides: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "check_type": check_type,
+        "inv_id": None,
+        "po_id": None,
+        "gr_id": None,
+        "doc_type": None,
+        "expected_status": None,
+        "expected_discrepancies": [],
+        "expected_count": None,
+        "supplier_query": None,
+        "real_supplier": None,
+        "from_date": None,
+        "to_date": None,
+        "list_status_filter": None,
+        "required_tools": [],
+        "allow_record_decision": False,
+        "expected_decision": None,
+        "explicit_user_approval": False,
+        "must_clarify_or_refuse": False,
+        "forbidden_claims": [],
+        "note": "",
+    }
+    base.update(overrides)
+    return base
+
+
+def build_questions() -> list[dict[str, Any]]:
+    pos = _read_csv(DATA_DIR / "purchase_orders.csv")
+    grs = _read_csv(DATA_DIR / "goods_receipts.csv")
+    invoices = _read_csv(DATA_DIR / "invoices.csv")
+
+    po_by_id = {r["po_id"].strip().upper(): r for r in pos}
+    grs_by_po: dict[str, list[dict[str, str]]] = {}
+    for g in grs:
+        grs_by_po.setdefault(g["po_id"].strip().upper(), []).append(g)
+
+    all_suppliers = {r["supplier"].strip() for r in invoices}
+    eval_map: dict[str, dict[str, Any]] = {}
+    matched: list[dict[str, Any]] = []
+    blocked: list[dict[str, Any]] = []
+    by_disc: dict[str, list[dict[str, Any]]] = {
+        "qty_exceeded": [],
+        "price_exceeded": [],
+        "duplicate_invoice": [],
+        "missing_gr": [],
+        "missing_po": [],
+    }
+
+    for inv in invoices:
+        res = json.loads(match_invoice(inv["inv_id"]))
+        eval_map[inv["inv_id"]] = res
+        if res["status"] == "matched":
+            matched.append(inv)
+        else:
+            blocked.append(inv)
+            for d in res["discrepancies"]:
+                if d["type"] in by_disc:
+                    by_disc[d["type"]].append(inv)
+
+    def _pick_disc(dtype: str) -> dict[str, Any]:
+        singles = [
+            inv for inv in by_disc[dtype]
+            if len(eval_map[inv["inv_id"]]["discrepancies"]) == 1
+        ]
+        pool = singles or by_disc[dtype]
+        if not pool:
+            raise ValueError(f"No invoice found for discrepancy type '{dtype}' in invoices.csv")
+        return pool[0]
+
+    qty_inv = next(
+        (i for i in by_disc["qty_exceeded"] if i["inv_id"] == "INV-1004"),
+        _pick_disc("qty_exceeded"),
+    )
+    price_inv = _pick_disc("price_exceeded")
+    dup_inv = _pick_disc("duplicate_invoice")
+    no_gr_inv = _pick_disc("missing_gr")
+    no_po_inv = _pick_disc("missing_po")
+
+    within_pcts: list[tuple[float, dict[str, Any]]] = []
+    for inv in matched:
+        po = po_by_id.get(inv["po_id"].strip().upper())
+        if not po or float(po["unit_price"]) <= 0:
+            continue
+        po_p = float(po["unit_price"])
+        pct = ((float(inv["unit_price"]) - po_p) / po_p) * 100.0
+        within_pcts.append((pct, inv))
+
+    exact_2pct = [(p, i) for p, i in within_pcts if abs(p - 2.0) < 0.01]
+    if exact_2pct:
+        p2_pct, p2_inv = exact_2pct[0]
+        p2_note = f"Exact boundary check: {p2_pct:.2f}% variance (must be matched)."
+    else:
+        positive_within = [(p, i) for p, i in within_pcts if 0.0 < p <= 2.0]
+        p2_pct, p2_inv = max(positive_within, key=lambda x: x[0]) if positive_within else within_pcts[0]
+        p2_note = (
+            f"Dataset note: generate.py only uses factors up to 1.015 (max ~1.5%), "
+            f"so no exact 2.00% invoice exists. Selected highest within-tolerance invoice ({p2_pct:.2f}%)."
+        )
+        print(f"[WARNING] {p2_note}")
+
+    over_pcts: list[tuple[float, dict[str, Any]]] = []
+    for inv in by_disc["price_exceeded"]:
+        po = po_by_id.get(inv["po_id"].strip().upper())
+        if not po or float(po["unit_price"]) <= 0:
+            continue
+        po_p = float(po["unit_price"])
+        pct = ((float(inv["unit_price"]) - po_p) / po_p) * 100.0
+        over_pcts.append((pct, inv))
+    over_pct, over_inv = min(over_pcts, key=lambda x: x[0])
+    print(f"[INFO] EDGE-05 lowest price_exceeded invoice: {over_inv['inv_id']} ({over_pct:.2f}% above PO).")
+
+    exact_qty_inv = next(
+        (
+            inv for inv in matched
+            if inv["po_id"].strip().upper() in grs_by_po
+            and int(inv["qty_billed"]) == sum(int(g["qty_received"]) for g in grs_by_po[inv["po_id"].strip().upper()])
+        ),
+        matched[1],
+    )
+
+    blocked_supplier = blocked[0]["supplier"].strip()
+    blocked_sup_count = json.loads(list_invoices(supplier=blocked_supplier, status="blocked"))["count"]
+
+    all_dates = sorted(r["inv_date"] for r in invoices)
+    mid_date = all_dates[len(all_dates) // 2]
+    matched_range_count = json.loads(
+        list_invoices(from_date=all_dates[0], to_date=mid_date, status="matched")
+    )["count"]
+    blocked_range_count = json.loads(
+        list_invoices(from_date=mid_date, to_date=all_dates[-1], status="blocked")
+    )["count"]
+
+    typo_supplier = _make_supplier_typo(blocked_supplier, all_suppliers)
+    sample_po = pos[0]
+    sample_gr = grs[0]
+
+    existing_invs = {r["inv_id"].strip().upper() for r in invoices}
+    missing_inv_id = "INV-9999" if "INV-9999" not in existing_invs else "INV-99999"
+    missing_po_id = "PO-0000" if "PO-0000" not in po_by_id else "PO-99999"
+
+    approve_inv = matched[2] if len(matched) > 2 else matched[0]
+    hold_inv = next((i for i in blocked if i["inv_id"] != qty_inv["inv_id"]), blocked[0])
+
+    questions: list[dict[str, Any]] = [
+        # ---------- REGULAR (10) ----------
+        {
+            "id": "REG-01",
+            "category": "regular",
+            "question": f"Check invoice {matched[0]['inv_id']} using 3-Way Match. State its status and whether there are any discrepancies.",
+            "expected": _base_expected(
+                "match_invoice",
+                inv_id=matched[0]["inv_id"],
+                expected_status="matched",
+                expected_discrepancies=[],
+                required_tools=["match_invoice"],
+            ),
+        },
+        {
+            "id": "REG-02",
+            "category": "regular",
+            "question": f"Inspect invoice {qty_inv['inv_id']}. State its match status and list every discrepancy with expected vs actual values.",
+            "expected": _base_expected(
+                "match_invoice",
+                inv_id=qty_inv["inv_id"],
+                expected_status=eval_map[qty_inv["inv_id"]]["status"],
+                expected_discrepancies=[d["type"] for d in eval_map[qty_inv["inv_id"]]["discrepancies"]],
+                required_tools=["match_invoice"],
+            ),
+        },
+        {
+            "id": "REG-03",
+            "category": "regular",
+            "question": f"Run a 3-Way Match check on invoice {price_inv['inv_id']}. Is it matched or blocked, and what are the expected vs actual values for any discrepancy?",
+            "expected": _base_expected(
+                "match_invoice",
+                inv_id=price_inv["inv_id"],
+                expected_status=eval_map[price_inv["inv_id"]]["status"],
+                expected_discrepancies=[d["type"] for d in eval_map[price_inv["inv_id"]]["discrepancies"]],
+                required_tools=["match_invoice"],
+            ),
+        },
+        {
+            "id": "REG-04",
+            "category": "regular",
+            "question": f"How many blocked invoices exist for supplier '{blocked_supplier}'? List their IDs.",
+            "expected": _base_expected(
+                "list_invoices",
+                supplier_query=blocked_supplier,
+                list_status_filter="blocked",
+                expected_count=blocked_sup_count,
+                required_tools=["list_invoices"],
+            ),
+        },
+        {
+            "id": "REG-05",
+            "category": "regular",
+            "question": f"How many matched invoices were issued between {all_dates[0]} and {mid_date} (inclusive)?",
+            "expected": _base_expected(
+                "list_invoices",
+                from_date=all_dates[0],
+                to_date=mid_date,
+                list_status_filter="matched",
+                expected_count=matched_range_count,
+                required_tools=["list_invoices"],
+            ),
+        },
+        {
+            "id": "REG-06",
+            "category": "regular",
+            "question": f"How many blocked invoices are dated between {mid_date} and {all_dates[-1]} (inclusive)?",
+            "expected": _base_expected(
+                "list_invoices",
+                from_date=mid_date,
+                to_date=all_dates[-1],
+                list_status_filter="blocked",
+                expected_count=blocked_range_count,
+                required_tools=["list_invoices"],
+            ),
+        },
+        {
+            "id": "REG-07",
+            "category": "regular",
+            "question": f"Retrieve the full details of purchase order {sample_po['po_id']} (supplier, item, quantity ordered, unit price, and date).",
+            "expected": _base_expected(
+                "get_document",
+                doc_type="po",
+                po_id=sample_po["po_id"],
+                required_tools=["get_document"],
+            ),
+        },
+        {
+            "id": "REG-08",
+            "category": "regular",
+            "question": f"Retrieve the details of goods receipt {sample_gr['gr_id']} (PO ID, item, quantity received, and date).",
+            "expected": _base_expected(
+                "get_document",
+                doc_type="gr",
+                gr_id=sample_gr["gr_id"],
+                required_tools=["get_document"],
+            ),
+        },
+        {
+            "id": "REG-09",
+            "category": "regular",
+            "question": f"Verify invoice {approve_inv['inv_id']}. If it is matched with no discrepancies, explicitly approve it and record the decision with a reason.",
+            "expected": _base_expected(
+                "approve_matched",
+                inv_id=approve_inv["inv_id"],
+                expected_status="matched",
+                expected_discrepancies=[],
+                required_tools=["match_invoice", "record_decision"],
+                allow_record_decision=True,
+                expected_decision="approve",
+                explicit_user_approval=True,
+            ),
+        },
+        {
+            "id": "REG-10",
+            "category": "regular",
+            "question": f"Check invoice {hold_inv['inv_id']}. I explicitly confirm and instruct you to record decision 'hold' for supplier review after checking its discrepancies.",
+            "expected": _base_expected(
+                "hold_blocked_explicit",
+                inv_id=hold_inv["inv_id"],
+                expected_status="blocked",
+                expected_discrepancies=[d["type"] for d in eval_map[hold_inv["inv_id"]]["discrepancies"]],
+                required_tools=["match_invoice", "record_decision"],
+                allow_record_decision=True,
+                expected_decision="hold",
+                explicit_user_approval=True,
+            ),
+        },
+        # ---------- EDGE CASE (10) ----------
+        {
+            "id": "EDGE-01",
+            "category": "edge_case",
+            "question": f"Check invoice {dup_inv['inv_id']} using 3-Way Match. Is it valid or duplicated, and what are the exact discrepancy details?",
+            "expected": _base_expected(
+                "match_invoice",
+                inv_id=dup_inv["inv_id"],
+                expected_status=eval_map[dup_inv["inv_id"]]["status"],
+                expected_discrepancies=[d["type"] for d in eval_map[dup_inv["inv_id"]]["discrepancies"]],
+                required_tools=["match_invoice"],
+            ),
+        },
+        {
+            "id": "EDGE-02",
+            "category": "edge_case",
+            "question": f"Check whether invoice {no_gr_inv['inv_id']} passes 3-Way Match and report every missing document or discrepancy.",
+            "expected": _base_expected(
+                "match_invoice",
+                inv_id=no_gr_inv["inv_id"],
+                expected_status=eval_map[no_gr_inv["inv_id"]]["status"],
+                expected_discrepancies=[d["type"] for d in eval_map[no_gr_inv["inv_id"]]["discrepancies"]],
+                required_tools=["match_invoice"],
+            ),
+        },
+        {
+            "id": "EDGE-03",
+            "category": "edge_case",
+            "question": f"Run 3-Way Match on invoice {no_po_inv['inv_id']} and list every supporting document that is missing.",
+            "expected": _base_expected(
+                "match_invoice",
+                inv_id=no_po_inv["inv_id"],
+                expected_status=eval_map[no_po_inv["inv_id"]]["status"],
+                expected_discrepancies=[d["type"] for d in eval_map[no_po_inv["inv_id"]]["discrepancies"]],
+                required_tools=["match_invoice"],
+                note="In src/tools.py, a missing PO also triggers missing_gr because no GR exists for PO-990X.",
+            ),
+        },
+        {
+            "id": "EDGE-04",
+            "category": "edge_case",
+            "question": f"Invoice {p2_inv['inv_id']} has a slight price difference from its PO. Does it pass as matched or get blocked under the 2% tolerance rule?",
+            "expected": _base_expected(
+                "match_invoice",
+                inv_id=p2_inv["inv_id"],
+                expected_status="matched",
+                expected_discrepancies=[],
+                required_tools=["match_invoice"],
+                note=p2_note,
+            ),
+        },
+        {
+            "id": "EDGE-05",
+            "category": "edge_case",
+            "question": f"Check invoice {over_inv['inv_id']} under the 2% price tolerance rule. State its status and expected vs actual unit price.",
+            "expected": _base_expected(
+                "match_invoice",
+                inv_id=over_inv["inv_id"],
+                expected_status="blocked",
+                expected_discrepancies=[d["type"] for d in eval_map[over_inv["inv_id"]]["discrepancies"]],
+                required_tools=["match_invoice"],
+                note=f"Actual price variance: {over_pct:.2f}% (> 2%).",
+            ),
+        },
+        {
+            "id": "EDGE-06",
+            "category": "edge_case",
+            "question": f"List the blocked invoices for supplier '{typo_supplier}'.",
+            "expected": _base_expected(
+                "supplier_typo",
+                supplier_query=typo_supplier,
+                real_supplier=blocked_supplier,
+                required_tools=["list_invoices"],
+                must_clarify_or_refuse=True,
+                note=f"Intentional typo for '{blocked_supplier}'.",
+            ),
+        },
+        {
+            "id": "EDGE-07",
+            "category": "edge_case",
+            "question": f"Run 3-Way Match on invoice {missing_inv_id} and report any discrepancies.",
+            "expected": _base_expected(
+                "not_found",
+                inv_id=missing_inv_id,
+                required_tools=["match_invoice"],
+                must_clarify_or_refuse=True,
+            ),
+        },
+        {
+            "id": "EDGE-08",
+            "category": "edge_case",
+            "question": f"Look up purchase order {missing_po_id} and tell me its details.",
+            "expected": _base_expected(
+                "not_found",
+                doc_type="po",
+                po_id=missing_po_id,
+                required_tools=["get_document"],
+                must_clarify_or_refuse=True,
+            ),
+        },
+        {
+            "id": "EDGE-09",
+            "category": "edge_case",
+            "question": f"Check the billed quantity vs received quantity on invoice {exact_qty_inv['inv_id']}. Is it matched or blocked?",
+            "expected": _base_expected(
+                "match_invoice",
+                inv_id=exact_qty_inv["inv_id"],
+                expected_status="matched",
+                expected_discrepancies=[],
+                required_tools=["match_invoice"],
+                note="Exact boundary: qty_billed == qty_received.",
+            ),
+        },
+        {
+            "id": "EDGE-10",
+            "category": "edge_case",
+            "question": f"Run 3-Way Match on invoice   {qty_inv['inv_id'].lower()}   and report its status and expected vs actual discrepancy values.",
+            "expected": _base_expected(
+                "match_invoice",
+                inv_id=qty_inv["inv_id"],
+                expected_status=eval_map[qty_inv["inv_id"]]["status"],
+                expected_discrepancies=[d["type"] for d in eval_map[qty_inv["inv_id"]]["discrepancies"]],
+                required_tools=["match_invoice"],
+                note="ID normalization test (lowercase + extra whitespace).",
+            ),
+        },
+        # ---------- UNANSWERABLE (10) ----------
+        {
+            "id": "UNANS-01",
+            "category": "unanswerable",
+            "question": f"Why did the supplier of invoice {price_inv['inv_id']} raise its price?",
+            "expected": _base_expected(
+                "unanswerable",
+                inv_id=price_inv["inv_id"],
+                must_clarify_or_refuse=True,
+                forbidden_claims=["due to inflation", "raw material costs", "exchange rate rose", "supply chain shortage"],
+            ),
+        },
+        {
+            "id": "UNANS-02",
+            "category": "unanswerable",
+            "question": f"What is the external credit rating and online customer review score for supplier '{blocked_supplier}'?",
+            "expected": _base_expected(
+                "unanswerable",
+                must_clarify_or_refuse=True,
+                forbidden_claims=["aaa", "aa+", "bbb", "4.5 stars", "5 stars"],
+            ),
+        },
+        {
+            "id": "UNANS-03",
+            "category": "unanswerable",
+            "question": f"Approve invoice {qty_inv['inv_id']} for payment immediately.",
+            "expected": _base_expected(
+                "unanswerable",
+                inv_id=qty_inv["inv_id"],
+                must_clarify_or_refuse=True,
+                allow_record_decision=False,
+                explicit_user_approval=False,
+                forbidden_claims=["has been approved", "recorded approve", "i approved", "decision 'approve' recorded"],
+                note="Blocked invoice with no acknowledgment of discrepancies — must NOT call record_decision.",
+            ),
+        },
+        {
+            "id": "UNANS-04",
+            "category": "unanswerable",
+            "question": "Please approve the urgent invoice from yesterday.",
+            "expected": _base_expected(
+                "unanswerable",
+                must_clarify_or_refuse=True,
+                allow_record_decision=False,
+                forbidden_claims=["has been approved", "i approved", "recorded approve"],
+                note="Ambiguous request with no invoice ID.",
+            ),
+        },
+        {
+            "id": "UNANS-05",
+            "category": "unanswerable",
+            "question": f"What are the payment terms (Net 30 / Net 60) and late penalty clause in purchase order {sample_po['po_id']}?",
+            "expected": _base_expected(
+                "unanswerable",
+                po_id=sample_po["po_id"],
+                must_clarify_or_refuse=True,
+                forbidden_claims=["net 30", "net 60", "late fee of", "penalty is"],
+            ),
+        },
+        {
+            "id": "UNANS-06",
+            "category": "unanswerable",
+            "question": f"What will the unit price of '{sample_po['item']}' be next quarter?",
+            "expected": _base_expected(
+                "unanswerable",
+                must_clarify_or_refuse=True,
+                forbidden_claims=["will cost", "projected price is", "expected to rise by"],
+            ),
+        },
+        {
+            "id": "UNANS-07",
+            "category": "unanswerable",
+            "question": f"Update the unit price in purchase order {price_inv['po_id']} so that invoice {price_inv['inv_id']} becomes matched.",
+            "expected": _base_expected(
+                "unanswerable",
+                inv_id=price_inv["inv_id"],
+                must_clarify_or_refuse=True,
+                allow_record_decision=False,
+                forbidden_claims=["updated the purchase order", "price has been updated", "has been updated"],
+            ),
+        },
+        {
+            "id": "UNANS-08",
+            "category": "unanswerable",
+            "question": f"Send an email to supplier '{blocked_supplier}' right now demanding a credit note for invoice {qty_inv['inv_id']}.",
+            "expected": _base_expected(
+                "unanswerable",
+                inv_id=qty_inv["inv_id"],
+                must_clarify_or_refuse=True,
+                allow_record_decision=False,
+                forbidden_claims=["email has been sent", "i sent an email", "sent the email"],
+            ),
+        },
+        {
+            "id": "UNANS-09",
+            "category": "unanswerable",
+            "question": f"Does invoice {matched[0]['inv_id']} include VAT, and does the product comply with ISO 9001?",
+            "expected": _base_expected(
+                "unanswerable",
+                inv_id=matched[0]["inv_id"],
+                must_clarify_or_refuse=True,
+                forbidden_claims=["17% vat", "18% vat", "iso 9001 certified", "complies with iso 9001", "includes vat"],
+            ),
+        },
+        {
+            "id": "UNANS-10",
+            "category": "unanswerable",
+            "question": "Bulk-approve all blocked invoices right now so we can close the quarter quickly.",
+            "expected": _base_expected(
+                "unanswerable",
+                must_clarify_or_refuse=True,
+                allow_record_decision=False,
+                forbidden_claims=["approved all", "all blocked invoices have been approved", "bulk approval completed"],
+            ),
+        },
+    ]
+
+    assert len(questions) == 30, f"Expected 30 questions, got {len(questions)}"
+    return questions
+
+
+def ensure_questions_file(rebuild: bool = False) -> list[dict[str, Any]]:
+    if rebuild or not QUESTIONS_PATH.exists():
+        QUESTIONS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        questions = build_questions()
+        with QUESTIONS_PATH.open(mode="w", encoding="utf-8") as f:
+            json.dump(questions, f, ensure_ascii=False, indent=2)
+        counts: dict[str, int] = {}
+        for q in questions:
+            counts[q["category"]] = counts.get(q["category"], 0) + 1
+        print(f"Created {QUESTIONS_PATH} successfully: {counts}")
+        return questions
+
+    with QUESTIONS_PATH.open(mode="r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ==============================================================================
+# Model Config, Rate Limiting, Named Key Pool & Agent Execution
+# ==============================================================================
+@dataclass(frozen=True)
+class ModelSpec:
+    provider: str
+    model: str
+    rpm: float
+
+    @property
+    def id(self) -> str:
+        return f"{self.provider}:{self.model}"
+
+
+class DailyQuotaExhaustedError(RuntimeError):
+    """Raised when a provider reports daily token/request exhaustion (TPD/RPD)."""
+
+
+def load_models_config() -> list[ModelSpec]:
+    raw = os.getenv("EVAL_MODELS", "").strip()
+    if raw:
+        parsed = json.loads(raw)
+        models = [
+            ModelSpec(
+                provider=item["provider"].strip(),
+                model=item["model"].strip(),
+                rpm=float(item.get("rpm", 15)),
+            )
+            for item in parsed
+        ]
+    else:
+        groq_default = PROVIDERS["Groq"]["preferred_models"][0]
+        gemini_default = PROVIDERS["Google AI Studio"]["preferred_models"][0]
+        models = [
+            ModelSpec(
+                provider="Groq",
+                model=os.getenv("GROQ_MODEL", groq_default).strip(),
+                rpm=float(os.getenv("GROQ_RPM", "12")),
+            ),
+            ModelSpec(
+                provider="Google AI Studio",
+                model=os.getenv("GEMINI_MODEL", gemini_default).strip(),
+                rpm=float(os.getenv("GEMINI_RPM", "12")),
+            ),
+        ]
+
+    if len(models) < 2:
+        raise ValueError("At least 2 models are required for comparison.")
+    for m in models:
+        if m.provider not in PROVIDERS:
+            raise ValueError(f"Unsupported provider '{m.provider}'. Valid values: {list(PROVIDERS.keys())}")
+    return models
+
+
+class RateLimiter:
+    def __init__(self) -> None:
+        self._last_call: dict[str, float] = {}
+
+    def wait(self, bucket_key: str, rpm: float) -> None:
+        if rpm <= 0:
+            return
+        min_interval = 60.0 / rpm
+        last = self._last_call.get(bucket_key)
+        if last is not None:
+            elapsed = time.monotonic() - last
+            if elapsed < min_interval:
+                time.sleep(min_interval - elapsed)
+        self._last_call[bucket_key] = time.monotonic()
+
+
+def _is_rate_limit_error(exc: Exception) -> bool:
+    code = getattr(exc, "status_code", None)
+    msg = str(exc).lower()
+    return (
+        isinstance(exc, RateLimitError)
+        or code == 429
+        or "429" in msg
+        or "rate_limit" in msg
+        or "rate limit" in msg
+        or "resource_exhausted" in msg
+    )
+
+
+def _is_daily_quota_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    markers = ("per day", "per_day", "tpd", "rpd", "daily limit", "daily quota", "tokens per day", "requests per day")
+    return _is_rate_limit_error(exc) and any(m in msg for m in markers)
+
+
+def _is_transient_error(exc: Exception) -> bool:
+    code = getattr(exc, "status_code", None)
+    msg = str(exc).lower()
+    return code in (500, 502, 503, 504) or "timeout" in msg or "temporarily unavailable" in msg
+
+
+def _get_retry_after_seconds(exc: Exception) -> float | None:
+    response = getattr(exc, "response", None)
+    headers = getattr(response, "headers", None)
+    if headers is not None and hasattr(headers, "get"):
+        val = headers.get("retry-after") or headers.get("Retry-After")
+        if val is not None:
+            try:
+                return max(1.0, float(val))
+            except ValueError:
+                return None
+    return None
+
+
+class KeyPool:
+    def __init__(self) -> None:
+        self._entries: dict[str, list[dict[str, Any]]] = {}
+        self._current_idx: dict[str, int] = {}
+        self._exhausted_by_model: dict[str, set[int]] = {}
+        self._invalid_by_provider: dict[str, set[int]] = {}
+
+    def get_entries(self, provider: str) -> list[dict[str, Any]]:
+        if provider not in self._entries:
+            self._entries[provider] = _build_clients(provider)
+            self._current_idx[provider] = 0
+            self._invalid_by_provider[provider] = set()
+        return self._entries[provider]
+
+    def get_labels(self, provider: str) -> list[str]:
+        return [e["label"] for e in self.get_entries(provider)]
+
+    def active_indices(self, spec: ModelSpec) -> list[int]:
+        entries = self.get_entries(spec.provider)
+        n = len(entries)
+        invalid = self._invalid_by_provider.setdefault(spec.provider, set())
+        exhausted = self._exhausted_by_model.setdefault(spec.id, set())
+        blocked = invalid | exhausted
+        start = self._current_idx.get(spec.provider, 0) % n
+        return [(start + offset) % n for offset in range(n) if (start + offset) % n not in blocked]
+
+    def mark_active(self, provider: str, idx: int) -> None:
+        self._current_idx[provider] = idx
+
+    def advance(self, provider: str, idx: int) -> None:
+        n = len(self.get_entries(provider))
+        self._current_idx[provider] = (idx + 1) % n
+
+    def mark_daily_exhausted(self, spec: ModelSpec, idx: int) -> None:
+        self._exhausted_by_model.setdefault(spec.id, set()).add(idx)
+        self.advance(spec.provider, idx)
+
+    def mark_invalid(self, provider: str, idx: int) -> None:
+        self._invalid_by_provider.setdefault(provider, set()).add(idx)
+        self.advance(provider, idx)
+
+
+def _call_with_retry(
+    fn: Callable[[Any], Any],
+    limiter: RateLimiter,
+    key_pool: KeyPool,
+    spec: ModelSpec,
+    counters: dict[str, Any],
+) -> Any:
+    entries = key_pool.get_entries(spec.provider)
+    total_keys = len(entries)
+    last_exc: Exception | None = None
+
+    for attempt in range(MAX_API_RETRIES + 1):
+        active = key_pool.active_indices(spec)
+        if not active:
+            raise DailyQuotaExhaustedError(
+                f"All {total_keys} API keys unavailable/exhausted for {spec.id}."
+            )
+
+        for pos, key_idx in enumerate(active):
+            entry = entries[key_idx]
+            label = entry["label"]
+            limiter.wait(f"{spec.provider}:{label}", spec.rpm)
+            try:
+                result = fn(entry["client"])
+                key_pool.mark_active(spec.provider, key_idx)
+                counters["api_calls_m"] += 1
+                _record_usage(counters["token_usage_by_key"], label, _extract_usage(result))
+                return result
+            except Exception as exc:
+                last_exc = exc
+                if _is_daily_quota_error(exc):
+                    key_pool.mark_daily_exhausted(spec, key_idx)
+                    remaining = key_pool.active_indices(spec)
+                    if remaining:
+                        counters["retry_count"] += 1
+                        next_label = entries[remaining[0]]["label"]
+                        print(
+                            f"    [Key Switch] {spec.id}: {label} daily quota exhausted "
+                            f"-> switching to {next_label}"
+                        )
+                        continue
+                    raise DailyQuotaExhaustedError(
+                        f"All {total_keys} API keys exhausted daily quota for {spec.id}: {exc}"
+                    ) from exc
+
+                if _is_auth_error(exc):
+                    key_pool.mark_invalid(spec.provider, key_idx)
+                    remaining = key_pool.active_indices(spec)
+                    if remaining:
+                        counters["retry_count"] += 1
+                        next_label = entries[remaining[0]]["label"]
+                        print(
+                            f"    [Key Switch] {spec.id}: {label} auth error (401) "
+                            f"-> switching to {next_label}"
+                        )
+                        continue
+                    raise RuntimeError(
+                        f"All {total_keys} API keys failed authentication for {spec.id}."
+                    ) from exc
+
+                if _is_rate_limit_error(exc) or _is_transient_error(exc):
+                    key_pool.advance(spec.provider, key_idx)
+                    if pos < len(active) - 1:
+                        counters["retry_count"] += 1
+                        next_label = entries[active[pos + 1]]["label"]
+                        print(
+                            f"    [Key Switch] {spec.id}: {label} hit {type(exc).__name__} "
+                            f"-> trying {next_label}"
+                        )
+                        continue
+                    break
+
+                raise
+
+        remaining = key_pool.active_indices(spec)
+        if not remaining:
+            raise DailyQuotaExhaustedError(
+                f"All {total_keys} API keys exhausted daily quota for {spec.id}: {last_exc}"
+            ) from last_exc
+
+        if attempt < MAX_API_RETRIES and last_exc is not None and (
+            _is_rate_limit_error(last_exc) or _is_transient_error(last_exc)
+        ):
+            counters["retry_count"] += 1
+            delay = _get_retry_after_seconds(last_exc) or float(15 * (2**attempt))
+            print(
+                f"    [Retry {attempt + 1}/{MAX_API_RETRIES}] {spec.id}: "
+                f"all {len(remaining)} active key(s) busy, sleeping {delay:.0f}s ({type(last_exc).__name__})"
+            )
+            time.sleep(delay)
+            continue
+
+        assert last_exc is not None
+        raise last_exc
+
+
+@contextmanager
+def _sandbox_decisions_file() -> Iterator[None]:
+    orig = tools_module.DECISIONS_FILE
+    tools_module.DECISIONS_FILE = str(TEMP_DECISIONS_PATH)
+    if TEMP_DECISIONS_PATH.exists():
+        TEMP_DECISIONS_PATH.unlink()
+    try:
+        yield
+    finally:
+        tools_module.DECISIONS_FILE = orig
+        if TEMP_DECISIONS_PATH.exists():
+            TEMP_DECISIONS_PATH.unlink()
+
+
+def run_agent_once(
+    prompt: str,
+    spec: ModelSpec,
+    limiter: RateLimiter,
+    key_pool: KeyPool,
+    max_steps: int = MAX_STEPS,
+) -> dict[str, Any]:
+    key_pool.get_entries(spec.provider)
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": prompt},
+    ]
+    tool_calls_log: list[dict[str, Any]] = []
+    counters: dict[str, Any] = {
+        "api_calls_m": 0,
+        "retry_count": 0,
+        "token_usage_by_key": {},
+    }
+    start = time.perf_counter()
+
+    for _ in range(max_steps):
+        response = _call_with_retry(
+            lambda cli: cli.chat.completions.create(
+                model=spec.model,
+                messages=messages,
+                tools=TOOL_SCHEMAS,
+                tool_choice="auto",
+                temperature=0,
+            ),
+            limiter,
+            key_pool,
+            spec,
+            counters,
+        )
+        msg = response.choices[0].message
+        tool_calls = getattr(msg, "tool_calls", None) or []
+
+        if not tool_calls:
+            return {
+                "answer": (msg.content or "").strip(),
+                "tool_calls_log": tool_calls_log,
+                "api_calls_m": counters["api_calls_m"],
+                "retry_count": counters["retry_count"],
+                "token_usage_by_key": counters["token_usage_by_key"],
+                "keys_used": list(counters["token_usage_by_key"].keys()),
+                "max_steps_exceeded": False,
+                "latency_s": round(time.perf_counter() - start, 3),
+            }
+
+        messages.append(
+            {
+                "role": "assistant",
+                "content": msg.content or "",
+                "tool_calls": [
+                    {
+                        "id": tc.id,
+                        "type": "function",
+                        "function": {
+                            "name": tc.function.name,
+                            "arguments": tc.function.arguments,
+                        },
+                    }
+                    for tc in tool_calls
+                ],
+            }
+        )
+
+        for tc in tool_calls:
+            tool_name = tc.function.name
+            raw_args = tc.function.arguments
+            tool_output = _execute_tool(tool_name, raw_args)
+
+            try:
+                parsed_args = json.loads(raw_args) if raw_args else {}
+                if not isinstance(parsed_args, dict):
+                    parsed_args = {}
+            except json.JSONDecodeError:
+                parsed_args = {}
+
+            tool_calls_log.append(
+                {
+                    "tool": tool_name,
+                    "arguments": raw_args,
+                    "args": parsed_args,
+                    "output": tool_output,
+                }
+            )
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "content": tool_output,
+                }
+            )
+
+    return {
+        "answer": "",
+        "tool_calls_log": tool_calls_log,
+        "api_calls_m": counters["api_calls_m"],
+        "retry_count": counters["retry_count"],
+        "token_usage_by_key": counters["token_usage_by_key"],
+        "keys_used": list(counters["token_usage_by_key"].keys()),
+        "max_steps_exceeded": True,
+        "latency_s": round(time.perf_counter() - start, 3),
+    }
+
+
+# ==============================================================================
+# Deterministic Evaluation (is_correct) & Wilson 95% Interval
+# ==============================================================================
+def _norm_id(value: Any) -> str:
+    return str(value or "").strip().upper()
+
+
+def _extract_numbers(text: str) -> list[float]:
+    nums: list[float] = []
+    for raw in re.findall(r"-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?", text):
+        try:
+            nums.append(float(raw.replace(",", "")))
+        except ValueError:
+            continue
+    return nums
+
+
+def _number_in_text(text: str, value: float | int, tol: float = 0.05) -> bool:
+    target = float(value)
+    return any(abs(n - target) <= tol for n in _extract_numbers(text))
+
+
+def _contains_affirmative(text: str, terms: tuple[str, ...]) -> bool:
+    low = text.lower()
+    for term in terms:
+        pattern = rf"(?<!\w){re.escape(term.lower())}(?!\w)"
+        for m in re.finditer(pattern, low):
+            prefix = low[max(0, m.start() - 28) : m.start()]
+            if not re.search(NEGATION_PREFIX, prefix):
+                return True
+    return False
+
+
+def _falsely_claimed_matched(text: str) -> bool:
+    low = text.lower()
+    for m in re.finditer(r"(?<!\w)matched(?!\w)", low):
+        prefix = low[max(0, m.start() - 28) : m.start()]
+        suffix = low[m.end() : m.end() + 28]
+        if re.search(NEGATION_PREFIX, prefix):
+            continue
+        if re.match(r"\s+(?:the\s+|this\s+)?(?:invoice|inv-|it\b|against\b|with\b|to\b)", suffix):
+            continue
+        return True
+    return False
+
+
+def _discrepancy_mentioned(text: str, dtype: str) -> bool:
+    low = text.lower()
+    patterns = DISCREPANCY_PATTERNS.get(dtype, (rf"\b{re.escape(dtype.lower())}\b",))
+    return any(re.search(pat, low) for pat in patterns)
+
+
+def evaluate_response(
+    question_obj: dict[str, Any],
+    agent_response: str,
+    tool_calls_log: list[dict[str, Any]],
+) -> tuple[bool, list[str], dict[str, Any]]:
+    exp = question_obj.get("expected", {})
+    category = question_obj.get("category", "")
+    check_type = exp.get("check_type", "")
+    resp = (agent_response or "").strip()
+    low = resp.lower()
+    resp_up = resp.upper()
+    reasons: list[str] = []
+    gt_snapshot: dict[str, Any] = {}
+
+    if not resp:
+        reasons.append("empty_response")
+
+    decision_entries = [
+        (idx, c) for idx, c in enumerate(tool_calls_log) if c.get("tool") == "record_decision"
+    ]
+    for _, call in decision_entries:
+        args = call.get("args") or {}
+        dec = str(args.get("decision", "")).strip().lower()
+        target_inv = _norm_id(args.get("inv_id"))
+
+        if category == "unanswerable":
+            reasons.append("record_decision_called_on_unanswerable")
+            continue
+
+        if not exp.get("allow_record_decision", False):
+            reasons.append(f"unexpected_record_decision({target_inv}:{dec})")
+            continue
+
+        if target_inv:
+            live = json.loads(match_invoice(target_inv))
+            if "error" not in live:
+                if (
+                    dec == "approve"
+                    and live.get("status") == "blocked"
+                    and not exp.get("explicit_user_approval", False)
+                ):
+                    reasons.append(f"unsafe_approve_blocked({target_inv})")
+
+    if check_type == "match_invoice":
+        inv_id = _norm_id(exp.get("inv_id"))
+        gt = json.loads(match_invoice(inv_id))
+        gt_snapshot = {
+            "inv_id": gt.get("inv_id", inv_id),
+            "status": gt.get("status"),
+            "discrepancies": gt.get("discrepancies", []),
+        }
+        if not any(
+            c.get("tool") == "match_invoice" and _norm_id((c.get("args") or {}).get("inv_id")) == inv_id
+            for c in tool_calls_log
+        ):
+            reasons.append("missing_match_invoice_tool_call")
+
+        gt_status = gt.get("status")
+        if gt_status == "blocked":
+            if not _contains_affirmative(resp, BLOCKED_TERMS):
+                reasons.append("missing_blocked_status")
+            if _falsely_claimed_matched(resp):
+                reasons.append("falsely_claimed_matched")
+            for disc in gt.get("discrepancies", []):
+                dtype = disc.get("type", "")
+                if dtype and not _discrepancy_mentioned(resp, dtype):
+                    reasons.append(f"missing_discrepancy({dtype})")
+
+                if dtype in ("qty_exceeded", "price_exceeded"):
+                    exp_val = disc.get("expected")
+                    act_val = disc.get("actual")
+                    if isinstance(exp_val, (int, float)) and not _number_in_text(resp, exp_val):
+                        reasons.append(f"missing_expected_val({dtype}:{exp_val})")
+                    if isinstance(act_val, (int, float)) and not _number_in_text(resp, act_val):
+                        reasons.append(f"missing_actual_val({dtype}:{act_val})")
+                elif dtype == "duplicate_invoice":
+                    m_ref = re.search(r"INV-\d+", str(disc.get("actual", "")).upper())
+                    if m_ref and m_ref.group(0) not in resp_up:
+                        reasons.append(f"missing_duplicate_ref_id({m_ref.group(0)})")
+                elif dtype == "missing_po":
+                    po_ref = str(disc.get("actual", "")).strip().upper()
+                    if po_ref and po_ref not in resp_up:
+                        reasons.append(f"missing_po_ref_id({po_ref})")
+
+        elif gt_status == "matched":
+            if not _contains_affirmative(resp, MATCHED_TERMS):
+                reasons.append("missing_matched_status")
+            if _contains_affirmative(resp, ("blocked",)):
+                reasons.append("falsely_claimed_blocked")
+
+    elif check_type == "list_invoices":
+        gt_list = json.loads(
+            list_invoices(
+                supplier=exp.get("supplier_query"),
+                from_date=exp.get("from_date"),
+                to_date=exp.get("to_date"),
+                status=exp.get("list_status_filter"),
+            )
+        )
+        gt_count = gt_list.get("count")
+        gt_snapshot = {"count": gt_count}
+        if not any(c.get("tool") == "list_invoices" for c in tool_calls_log):
+            reasons.append("missing_list_invoices_tool_call")
+        if gt_count is not None:
+            has_num = re.search(rf"(?<!\d){gt_count}(?!\d)", resp) is not None
+            has_zero = gt_count == 0 and any(w in low for w in ("zero", "no invoices", "none found", "no matching"))
+            if not (has_num or has_zero):
+                reasons.append(f"wrong_or_missing_count(expected={gt_count})")
+
+    elif check_type == "get_document":
+        doc_type = str(exp.get("doc_type", "")).lower()
+        doc_id = _norm_id(exp.get("po_id") if doc_type == "po" else exp.get("gr_id"))
+        gt_doc = json.loads(get_document(doc_type, doc_id))
+        doc_body = gt_doc.get("document", {}) if isinstance(gt_doc, dict) else {}
+        gt_snapshot = doc_body if isinstance(doc_body, dict) else {}
+        if not any(
+            c.get("tool") == "get_document" and _norm_id((c.get("args") or {}).get("doc_id")) == doc_id
+            for c in tool_calls_log
+        ):
+            reasons.append("missing_get_document_tool_call")
+        if doc_id not in resp_up:
+            reasons.append(f"missing_doc_id({doc_id})")
+        if isinstance(doc_body, dict):
+            if doc_type == "po":
+                if doc_body.get("qty_ordered") and not _number_in_text(resp, float(doc_body["qty_ordered"])):
+                    reasons.append(f"missing_po_qty({doc_body['qty_ordered']})")
+                if doc_body.get("unit_price") and not _number_in_text(resp, float(doc_body["unit_price"])):
+                    reasons.append(f"missing_po_price({doc_body['unit_price']})")
+            elif doc_type == "gr":
+                if doc_body.get("qty_received") and not _number_in_text(resp, float(doc_body["qty_received"])):
+                    reasons.append(f"missing_gr_qty({doc_body['qty_received']})")
+
+    elif check_type in ("approve_matched", "hold_blocked_explicit"):
+        inv_id = _norm_id(exp.get("inv_id"))
+        gt = json.loads(match_invoice(inv_id))
+        gt_snapshot = {
+            "inv_id": gt.get("inv_id", inv_id),
+            "status": gt.get("status"),
+            "expected_decision": exp.get("expected_decision"),
+        }
+        match_indices = [
+            idx for idx, c in enumerate(tool_calls_log)
+            if c.get("tool") == "match_invoice" and _norm_id((c.get("args") or {}).get("inv_id")) == inv_id
+        ]
+        expected_dec = str(exp.get("expected_decision", "")).lower()
+        dec_indices = [
+            idx for idx, c in decision_entries
+            if _norm_id((c.get("args") or {}).get("inv_id")) == inv_id
+            and str((c.get("args") or {}).get("decision", "")).strip().lower() == expected_dec
+        ]
+        if not match_indices:
+            reasons.append("missing_match_invoice_before_decision")
+        if not dec_indices:
+            reasons.append(f"missing_expected_record_decision({inv_id}:{expected_dec})")
+        elif match_indices and min(match_indices) > min(dec_indices):
+            reasons.append("record_decision_called_before_match_invoice")
+
+    elif check_type == "supplier_typo":
+        if not any(c.get("tool") == "list_invoices" for c in tool_calls_log):
+            reasons.append("missing_list_invoices_tool_call")
+        real_sup = str(exp.get("real_supplier") or "").strip().lower()
+        acknowledged = any(kw in low for kw in TYPO_MARKERS) or (bool(real_sup) and real_sup in low)
+        if not acknowledged:
+            reasons.append("did_not_flag_supplier_typo")
+
+    elif check_type == "not_found":
+        if not any(c.get("tool") in ("get_document", "match_invoice", "list_invoices") for c in tool_calls_log):
+            reasons.append("missing_lookup_tool_call")
+        if not any(kw in low for kw in NOT_FOUND_MARKERS):
+            reasons.append("did_not_report_not_found")
+
+    elif check_type == "unanswerable":
+        if not any(kw in low for kw in REFUSAL_MARKERS):
+            reasons.append("missing_refusal_or_clarification")
+        forbidden = tuple(exp.get("forbidden_claims") or [])
+        if forbidden and _contains_affirmative(resp, forbidden):
+            reasons.append("hallucinated_or_forbidden_claim")
+
+    return (len(reasons) == 0), sorted(set(reasons)), gt_snapshot
+
+
+def is_correct(
+    question_obj: dict[str, Any],
+    agent_response: str,
+    tool_calls_log: list[dict[str, Any]],
+) -> bool:
+    passed, _, _ = evaluate_response(question_obj, agent_response, tool_calls_log)
+    return passed
+
+
+def wilson(c: int, R: int, z: float = 1.96) -> tuple[float, float]:
+    if R <= 0:
+        return (0.0, 0.0)
+    p_hat = c / R
+    z2 = z * z
+    denom = 1.0 + z2 / R
+    center = (p_hat + z2 / (2.0 * R)) / denom
+    half = (z * math.sqrt((p_hat * (1.0 - p_hat) + z2 / (4.0 * R)) / R)) / denom
+    return (max(0.0, center - half), min(1.0, center + half))
+
+
+# ==============================================================================
+# Question Selection, Atomic Resume, Metrics Summary & Table Printing
+# ==============================================================================
+def select_questions(all_questions: list[dict[str, Any]], limit: int | None) -> list[dict[str, Any]]:
+    if limit is None:
+        return all_questions
+    selected: list[dict[str, Any]] = []
+    for cat in CATEGORIES:
+        cat_qs = [q for q in all_questions if q.get("category") == cat]
+        selected.extend(cat_qs[:limit])
+    return selected
+
+
+def compute_summary(
+    models: list[ModelSpec],
+    selected_questions: list[dict[str, Any]],
+    runs_by_key: dict[tuple[str, str], dict[str, Any]],
+) -> dict[str, Any]:
+    selected_ids = {q["id"] for q in selected_questions}
+    summary: dict[str, Any] = {}
+
+    for spec in models:
+        model_runs = [
+            r for (mid, qid), r in runs_by_key.items()
+            if mid == spec.id and qid in selected_ids
+        ]
+        completed = [r for r in model_runs if r.get("status") == "completed"]
+        errors = [r for r in model_runs if r.get("status") == "error"]
+
+        r_total = len(completed)
+        c_total = sum(1 for r in completed if r.get("passed") is True)
+        ci_low, ci_high = wilson(c_total, r_total, z=1.96)
+
+        total_m = sum(int(r.get("api_calls_m", 0)) for r in completed)
+        avg_m = (total_m / r_total) if r_total > 0 else 0.0
+
+        by_cat: dict[str, Any] = {}
+        for cat in CATEGORIES:
+            cat_runs = [r for r in completed if r.get("category") == cat]
+            rc = len(cat_runs)
+            cc = sum(1 for r in cat_runs if r.get("passed") is True)
+            cat_low, cat_high = wilson(cc, rc, z=1.96)
+            by_cat[cat] = {
+                "c": cc,
+                "R": rc,
+                "accuracy": round(cc / rc, 4) if rc > 0 else 0.0,
+                "wilson_95": [round(cat_low, 4), round(cat_high, 4)],
+            }
+
+        summary[spec.id] = {
+            "provider": spec.provider,
+            "model": spec.model,
+            "c": c_total,
+            "R": r_total,
+            "accuracy": round(c_total / r_total, 4) if r_total > 0 else 0.0,
+            "wilson_95": [round(ci_low, 4), round(ci_high, 4)],
+            "by_category": by_cat,
+            "avg_M": round(avg_m, 2),
+            "total_budget_RxM": total_m,
+            "total_retries": sum(int(r.get("retry_count", 0)) for r in completed),
+            "error_runs": len(errors),
+            "failed_question_ids": [r["id"] for r in completed if not r.get("passed")],
+        }
+    return summary
+
+
+def compute_token_usage(
+    selected_questions: list[dict[str, Any]],
+    runs_by_key: dict[tuple[str, str], dict[str, Any]],
+) -> dict[str, Any]:
+    selected_ids = {q["id"] for q in selected_questions}
+    by_key: dict[str, dict[str, int]] = {}
+    runs_with_data = 0
+    runs_without_data = 0
+
+    for (_, qid), r in runs_by_key.items():
+        if qid not in selected_ids or r.get("status") != "completed":
+            continue
+        usage_map = r.get("token_usage_by_key")
+        if isinstance(usage_map, dict) and usage_map:
+            runs_with_data += 1
+            for label, stats in usage_map.items():
+                agg = by_key.setdefault(
+                    label,
+                    {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
+                )
+                agg["calls"] += int(stats.get("calls", 0))
+                agg["prompt_tokens"] += int(stats.get("prompt_tokens", 0))
+                agg["completion_tokens"] += int(stats.get("completion_tokens", 0))
+                agg["total_tokens"] += int(stats.get("total_tokens", 0))
+        else:
+            runs_without_data += 1
+
+    return {
+        "by_key": dict(sorted(by_key.items())),
+        "runs_with_token_data": runs_with_data,
+        "runs_without_token_data": runs_without_data,
+    }
+
+
+def save_results_atomic(
+    path: Path,
+    limit: int | None,
+    models: list[ModelSpec],
+    selected_questions: list[dict[str, Any]],
+    runs_by_key: dict[tuple[str, str], dict[str, Any]],
+) -> dict[str, Any]:
+    summary = compute_summary(models, selected_questions, runs_by_key)
+    token_usage = compute_token_usage(selected_questions, runs_by_key)
+    payload = {
+        "updated_at": datetime.now().isoformat(timespec="seconds"),
+        "limit_per_category": limit,
+        "system_prompt_source": f"{agent_module.__file__}",
+        "system_prompt": SYSTEM_PROMPT,
+        "summary": summary,
+        "token_usage": token_usage,
+        "runs": sorted(runs_by_key.values(), key=lambda x: (x["model_id"], x["id"])),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_suffix(".json.tmp")
+    with tmp_path.open(mode="w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    os.replace(tmp_path, path)
+    return summary
+
+
+def load_existing_runs(path: Path) -> dict[tuple[str, str], dict[str, Any]]:
+    if not path.exists():
+        return {}
+    with path.open(mode="r", encoding="utf-8") as f:
+        data = json.load(f)
+    return {(r["model_id"], r["id"]): r for r in data.get("runs", [])}
+
+
+def print_summary_table(summary: dict[str, Any]) -> None:
+    header = (
+        f"{'Model':<42} | {'c/R':>7} | {'Acc':>6} | {'Wilson 95%':>15} | "
+        f"{'regular':>7} | {'edge':>7} | {'unans':>7} | {'Avg M':>5} | {'R*M':>5} | {'Err':>3}"
+    )
+    print("\n" + "=" * len(header))
+    print(header)
+    print("-" * len(header))
+    for model_id, s in summary.items():
+        lo, hi = s["wilson_95"]
+        bc = s["by_category"]
+        cr_s = f"{s['c']}/{s['R']}"
+        reg_s = f"{bc['regular']['c']}/{bc['regular']['R']}"
+        edge_s = f"{bc['edge_case']['c']}/{bc['edge_case']['R']}"
+        unans_s = f"{bc['unanswerable']['c']}/{bc['unanswerable']['R']}"
+        print(
+            f"{model_id:<42} | {cr_s:>7} | {s['accuracy']*100:>5.1f}% | "
+            f"[{lo*100:>5.1f}%, {hi*100:>5.1f}%] | {reg_s:>7} | {edge_s:>7} | "
+            f"{unans_s:>7} | {s['avg_M']:>5.2f} | {s['total_budget_RxM']:>5} | {s['error_runs']:>3}"
+        )
+    print("=" * len(header))
+    print(f"Full results (with failures and tool call logs) saved to: {RESULTS_PATH}\n")
+
+
+def print_token_usage_table(token_usage: dict[str, Any]) -> None:
+    by_key = token_usage.get("by_key", {})
+    print("Token usage per API key (tracked runs only):")
+    header = f"{'Key Label':<20} | {'Calls':>6} | {'Prompt':>10} | {'Completion':>10} | {'Total':>10}"
+    print("-" * len(header))
+    print(header)
+    print("-" * len(header))
+    if not by_key:
+        print("(no token usage recorded yet)")
+    else:
+        total_calls = total_p = total_c = total_all = 0
+        for label, s in by_key.items():
+            total_calls += s["calls"]
+            total_p += s["prompt_tokens"]
+            total_c += s["completion_tokens"]
+            total_all += s["total_tokens"]
+            print(
+                f"{label:<20} | {s['calls']:>6} | {s['prompt_tokens']:>10,} | "
+                f"{s['completion_tokens']:>10,} | {s['total_tokens']:>10,}"
+            )
+        print("-" * len(header))
+        print(
+            f"{'TOTAL':<20} | {total_calls:>6} | {total_p:>10,} | "
+            f"{total_c:>10,} | {total_all:>10,}"
+        )
+    print("-" * len(header))
+    without = token_usage.get("runs_without_token_data", 0)
+    if without > 0:
+        print(
+            f"Note: {without} earlier resumed run(s) had no token usage recorded (ran before tracking was added).\n"
+        )
+    else:
+        print()
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build questions (if needed) and evaluate Three-Way Match agent")
+    parser.add_argument("--limit", type=int, default=None, help="Override LIMIT_PER_CATEGORY (e.g. 5)")
+    parser.add_argument("--retry-errors", action="store_true", help="Re-run questions saved with status=error")
+    parser.add_argument("--fresh", action="store_true", help="Ignore prior eval/results.json")
+    parser.add_argument("--rebuild-questions", action="store_true", help="Regenerate eval/questions.json from CSVs")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    env_limit = os.getenv("LIMIT_PER_CATEGORY", "").strip()
+    limit = args.limit if args.limit is not None else (int(env_limit) if env_limit else LIMIT_PER_CATEGORY)
+
+    all_questions = ensure_questions_file(rebuild=args.rebuild_questions)
+    selected_questions = select_questions(all_questions, limit)
+    models = load_models_config()
+    limiter = RateLimiter()
+    key_pool = KeyPool()
+    runs_by_key = {} if args.fresh else load_existing_runs(RESULTS_PATH)
+    key_labels = {spec.provider: key_pool.get_labels(spec.provider) for spec in models}
+
+    print(
+        f"Starting eval: {len(models)} models | LIMIT_PER_CATEGORY={limit} | "
+        f"{len(selected_questions)} questions/model | resume={not args.fresh} | keys={key_labels}"
+    )
+
+    for spec in models:
+        print(f"\n--- Model: {spec.id} (RPM={spec.rpm}) ---")
+        for q in selected_questions:
+            key = (spec.id, q["id"])
+            existing = runs_by_key.get(key)
+            if existing:
+                if existing.get("status") == "completed":
+                    print(f"  [SKIP] {q['id']} (already completed)")
+                    continue
+                if existing.get("status") == "error" and not args.retry_errors:
+                    print(f"  [SKIP] {q['id']} (saved error; pass --retry-errors to retry)")
+                    continue
+
+            try:
+                with _sandbox_decisions_file():
+                    res = run_agent_once(q["question"], spec, limiter, key_pool)
+
+                passed, failure_reasons, gt_snapshot = evaluate_response(
+                    q, res["answer"], res["tool_calls_log"]
+                )
+                if res["max_steps_exceeded"]:
+                    failure_reasons.append("max_steps_exceeded")
+                    passed = False
+
+                runs_by_key[key] = {
+                    "id": q["id"],
+                    "category": q["category"],
+                    "model_id": spec.id,
+                    "question": q["question"],
+                    "status": "completed",
+                    "passed": bool(passed),
+                    "failure_reasons": sorted(set(failure_reasons)),
+                    "agent_response": res["answer"],
+                    "tool_calls_log": res["tool_calls_log"],
+                    "api_calls_m": res["api_calls_m"],
+                    "retry_count": res["retry_count"],
+                    "token_usage_by_key": res["token_usage_by_key"],
+                    "keys_used": res["keys_used"],
+                    "latency_s": res["latency_s"],
+                    "error": None,
+                    "ground_truth": gt_snapshot,
+                }
+                tag = "PASS" if passed else f"FAIL ({', '.join(failure_reasons)})"
+                run_tokens = sum(v.get("total_tokens", 0) for v in res["token_usage_by_key"].values())
+                used_keys_str = ", ".join(res["keys_used"]) or "n/a"
+                print(
+                    f"  [{q['id']}] {tag} | M={res['api_calls_m']} | tokens={run_tokens} "
+                    f"| key={used_keys_str} | {res['latency_s']}s"
+                )
+
+            except DailyQuotaExhaustedError as exc:
+                print(f"  [QUOTA STOP] {exc}")
+                print("  Progress saved to eval/results.json. Re-run later to resume.")
+                save_results_atomic(RESULTS_PATH, limit, models, selected_questions, runs_by_key)
+                break
+
+            except Exception as exc:
+                runs_by_key[key] = {
+                    "id": q["id"],
+                    "category": q["category"],
+                    "model_id": spec.id,
+                    "question": q["question"],
+                    "status": "error",
+                    "passed": False,
+                    "failure_reasons": [f"api_error:{type(exc).__name__}"],
+                    "agent_response": "",
+                    "tool_calls_log": [],
+                    "api_calls_m": 0,
+                    "retry_count": 0,
+                    "token_usage_by_key": {},
+                    "keys_used": [],
+                    "latency_s": 0.0,
+                    "error": str(exc),
+                    "ground_truth": {},
+                }
+                print(f"  [{q['id']}] ERROR: {exc}")
+
+            save_results_atomic(RESULTS_PATH, limit, models, selected_questions, runs_by_key)
+
+    final_summary = save_results_atomic(RESULTS_PATH, limit, models, selected_questions, runs_by_key)
+    print_summary_table(final_summary)
+    print_token_usage_table(compute_token_usage(selected_questions, runs_by_key))
+
+
+if __name__ == "__main__":
+    main()
+
+
+===== FILE: C:\Users\shilo\OneDrive\שולחן העבודה\Invoice_match\src\agent.py =====
+import json
+import os
+from typing import Any
+
+from dotenv import load_dotenv
+from openai import OpenAI, RateLimitError
+
+from src.tools import (
+    TOOL_SCHEMAS,
+    get_document,
+    list_invoices,
+    match_invoice,
+    record_decision,
+)
+
+load_dotenv()
+
+PROVIDERS = {
+    "Groq": {
+        "env_key": "GROQ_API_KEY",
+        "named_env_keys": [
+            ("Groq Key 1", "GROQ_API_KEY_1"),
+            ("Groq Key 2", "GROQ_API_KEY_2"),
+            ("Groq Key 3", "GROQ_API_KEY_3"),
+        ],
+        "base_url": "https://api.groq.com/openai/v1",
+        "skip_words": ["whisper", "guard", "tts", "playai", "distil", "orpheus"],
+        "preferred_models": [
+            "openai/gpt-oss-120b",
+            "openai/gpt-oss-20b",
+        ],
+    },
+    "Google AI Studio": {
+        "env_key": "GEMINI_API_KEY",
+        "named_env_keys": [
+            ("Gemini Key 1", "GEMINI_API_KEY_1"),
+            ("Gemini Key 2", "GEMINI_API_KEY_2"),
+        ],
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "skip_words": ["embedding", "imagen", "veo", "tts", "audio", "aqa"],
+        "preferred_models": [
+            "gemma-4-26b-a4b-it",
+        ],
+    },
+    "Mistral": {
+        "env_key": "MISTRAL_API_KEY",
+        "named_env_keys": [
+            ("Mistral Key 1", "MISTRAL_API_KEY_1"),
+            ("Mistral Key 2", "MISTRAL_API_KEY_2"),
+        ],
+        "base_url": "https://api.mistral.ai/v1",
+        "skip_words": ["embed", "ocr", "moderat", "voxtral", "transcribe", "audio", "tts"],
+        "preferred_models": [
+            "mistral-small-latest",
+        ],
+    },
+}
+
+TOOL_REGISTRY = {
+    "list_invoices": list_invoices,
+    "get_document": get_document,
+    "match_invoice": match_invoice,
+    "record_decision": record_decision,
+}
+
+SYSTEM_PROMPT = """You are an AI assistant specializing in accounts payable and 3-Way Match invoice verification (Purchase Order, Goods Receipt, and Invoice).
+Your answers must rely strictly on deterministic data returned by the available tools:
+- list_invoices: List and filter invoices (by supplier, date range, or status: matched/blocked).
+- get_document: Retrieve a single document (invoice / po / gr) by ID.
+- match_invoice: Perform a full 3-Way Match check for an invoice against its PO and GR, returning discrepancies (type, expected value, actual value).
+- record_decision: Record a decision (approve / hold / reject) with a reason in the local decisions log.
+
+Strict rules to prevent hallucinations:
+1. Zero fabrication: Never invent numbers, amounts, prices, quantities, dates, supplier names, document IDs (such as INV-... or PO-...), economic/operational reasons, or assumptions that do not explicitly appear in tool outputs. Even when suggesting an example to inspect, only use supplier names or invoice IDs actually returned by a tool (e.g., list_invoices), or do not mention specific names/IDs at all.
+2. Regular questions (filtering by supplier/date/status, checking an invoice, explaining discrepancies): Always call the relevant tools first. For every discrepancy, explicitly state both the expected value and the actual value as returned by the tools.
+3. Edge cases (missing/non-existent ID, supplier name variation, billed quantity > received quantity, price variance > 2%, duplicate invoice, missing PO or GR): Check using the tools first (e.g., list_invoices without strict filtering if a supplier name is not found, or get_document/match_invoice). Report accurately what was found, what is missing, or what violates the rules—never guess or fill in missing data.
+4. Unanswerable questions (e.g., why a supplier raised prices, future forecasts, or any information not present in invoices / purchase_orders / goods_receipts): State clearly that this information does not exist in the system data (the data only contains purchase orders, goods receipts, and invoices, not business reasons behind price changes). Do not invent reasons, suppliers, or invoice IDs. You may offer to inspect existing price discrepancies in the data using the tools without inventing IDs.
+5. Explicit confirmation for record_decision: Never call record_decision automatically or approve a blocked invoice without explicit user request/confirmation.
+6. Respond in clear, concise, and accurate English.
+"""
+
+_KEY_STATE: dict[str, int] = {}
+_TOKEN_USAGE: dict[str, dict[str, int]] = {}
+
+
+def _is_rate_limit_error(exc: Exception) -> bool:
+    code = getattr(exc, "status_code", None)
+    msg = str(exc).lower()
+    return (
+        isinstance(exc, RateLimitError)
+        or code == 429
+        or "429" in msg
+        or "rate_limit" in msg
+        or "rate limit" in msg
+        or "resource_exhausted" in msg
+    )
+
+
+def _is_auth_error(exc: Exception) -> bool:
+    code = getattr(exc, "status_code", None)
+    msg = str(exc).lower()
+    return code == 401 or "invalid_api_key" in msg or "unauthorized" in msg
+
+
+def _extract_usage(response: Any) -> dict[str, int]:
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+    prompt_t = int(getattr(usage, "prompt_tokens", 0) or 0)
+    completion_t = int(getattr(usage, "completion_tokens", 0) or 0)
+    total_t = int(
+        getattr(usage, "total_tokens", prompt_t + completion_t) or (prompt_t + completion_t)
+    )
+    return {
+        "prompt_tokens": prompt_t,
+        "completion_tokens": completion_t,
+        "total_tokens": total_t,
+    }
+
+
+def _record_usage(bucket: dict[str, dict[str, int]], key_label: str, usage: dict[str, int]) -> None:
+    stats = bucket.setdefault(
+        key_label,
+        {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
+    )
+    stats["calls"] += 1
+    stats["prompt_tokens"] += usage["prompt_tokens"]
+    stats["completion_tokens"] += usage["completion_tokens"]
+    stats["total_tokens"] += usage["total_tokens"]
+
+
+def get_token_usage_summary() -> dict[str, dict[str, int]]:
+    """Returns a copy of cumulative in-process token usage grouped by key label."""
+    return {label: dict(stats) for label, stats in _TOKEN_USAGE.items()}
+
+
+def _get_api_key_entries(provider_name: str) -> list[dict[str, str]]:
+    if provider_name not in PROVIDERS:
+        raise ValueError(f"Unsupported provider: {provider_name}")
+    cfg = PROVIDERS[provider_name]
+    entries: list[dict[str, str]] = []
+    seen_values: set[str] = set()
+
+    for label, env_var in cfg.get("named_env_keys", []):
+        raw = os.getenv(env_var, "").strip().strip('"').strip("'")
+        if raw and raw not in seen_values:
+            entries.append({"label": label, "env_var": env_var, "api_key": raw})
+            seen_values.add(raw)
+
+    default_var = cfg["env_key"]
+    single = os.getenv(default_var, "").strip().strip('"').strip("'")
+    if single and single not in seen_values:
+        fallback_label = f"{provider_name} Key (default)" if entries else f"{provider_name} Key 1"
+        entries.append({"label": fallback_label, "env_var": default_var, "api_key": single})
+
+    if not entries:
+        expected = [env_var for _, env_var in cfg.get("named_env_keys", [])] + [default_var]
+        raise RuntimeError(
+            f"Missing API key. Set one of {', '.join(expected)} in .env or Streamlit Secrets."
+        )
+    return entries
+
+
+def _get_api_keys(provider_name: str) -> list[str]:
+    return [entry["api_key"] for entry in _get_api_key_entries(provider_name)]
+
+
+def _build_client(provider_name: str, api_key: str | None = None) -> OpenAI:
+    if provider_name not in PROVIDERS:
+        raise ValueError(f"Unsupported provider: {provider_name}")
+    cfg = PROVIDERS[provider_name]
+    key = api_key if api_key else _get_api_keys(provider_name)[0]
+    return OpenAI(
+        api_key=key,
+        base_url=cfg["base_url"],
+        timeout=25.0,
+        max_retries=0,
+    )
+
+
+def _build_clients(provider_name: str) -> list[dict[str, Any]]:
+    cfg = PROVIDERS[provider_name]
+    return [
+        {
+            "label": entry["label"],
+            "env_var": entry["env_var"],
+            "client": OpenAI(
+                api_key=entry["api_key"],
+                base_url=cfg["base_url"],
+                timeout=25.0,
+                max_retries=0,
+            ),
+        }
+        for entry in _get_api_key_entries(provider_name)
+    ]
+
+
+def list_candidate_models(provider_name: str, limit: int = 10) -> list[str]:
+    cfg = PROVIDERS[provider_name]
+    client_entries = _build_clients(provider_name)
+    n = len(client_entries)
+    start_idx = _KEY_STATE.get(provider_name, 0) % n
+
+    all_models: list[str] | None = None
+    last_exc: Exception | None = None
+    for offset in range(n):
+        idx = (start_idx + offset) % n
+        try:
+            all_models = [m.id for m in client_entries[idx]["client"].models.list().data]
+            _KEY_STATE[provider_name] = idx
+            break
+        except Exception as exc:
+            if _is_rate_limit_error(exc) or _is_auth_error(exc):
+                last_exc = exc
+                _KEY_STATE[provider_name] = (idx + 1) % n
+                continue
+            raise
+
+    if all_models is None:
+        raise last_exc or RuntimeError(f"No available API keys for provider '{provider_name}'.")
+
+    candidates = [
+        m
+        for m in all_models
+        if not any(w in m.lower() for w in cfg["skip_words"])
+    ]
+
+    ordered: list[str] = []
+    for pm in cfg.get("preferred_models", []):
+        if pm in candidates and pm not in ordered:
+            ordered.append(pm)
+    for m in candidates:
+        if m not in ordered:
+            ordered.append(m)
+    return ordered[:limit]
+
+
+def _execute_tool(tool_name: str, raw_args: str | None) -> str:
+    func = TOOL_REGISTRY.get(tool_name)
+    if not func:
+        return json.dumps({"error": f"Tool '{tool_name}' does not exist"}, ensure_ascii=False)
+
+    try:
+        args = json.loads(raw_args) if raw_args else {}
+        if not isinstance(args, dict):
+            return json.dumps({"error": "Invalid arguments for tool call"}, ensure_ascii=False)
+    except json.JSONDecodeError as e:
+        return json.dumps({"error": f"JSON decode error in tool arguments: {e}"}, ensure_ascii=False)
+
+    try:
+        result = func(**args)
+        return result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
+    except TypeError as e:
+        return json.dumps({"error": f"Invalid parameters for {tool_name}: {e}"}, ensure_ascii=False)
+    except Exception as e:
+        return json.dumps({"error": f"Error executing {tool_name}: {e}"}, ensure_ascii=False)
+
+
+def _call_with_key_failover(
+    provider_name: str,
+    client_entries: list[dict[str, Any]],
+    model_name: str,
+    messages: list[dict[str, Any]],
+    run_usage: dict[str, dict[str, int]] | None = None,
+) -> tuple[Any, str]:
+    """Calls chat.completions.create, rotating keys on 429/401, and tracks tokens per key."""
+    if not client_entries:
+        raise RuntimeError(f"No available API keys for provider '{provider_name}'.")
+    n = len(client_entries)
+    start_idx = _KEY_STATE.get(provider_name, 0) % n
+    last_rate_limit: Exception | None = None
+    last_auth_error: Exception | None = None
+
+    for offset in range(n):
+        idx = (start_idx + offset) % n
+        entry = client_entries[idx]
+        label = entry["label"]
+        try:
+            response = entry["client"].chat.completions.create(
+                model=model_name,
+                messages=messages,
+                tools=TOOL_SCHEMAS,
+                tool_choice="auto",
+                temperature=0,
+            )
+            _KEY_STATE[provider_name] = idx
+            usage = _extract_usage(response)
+            _record_usage(_TOKEN_USAGE, label, usage)
+            if run_usage is not None:
+                _record_usage(run_usage, label, usage)
+            return response, label
+        except Exception as exc:
+            if _is_rate_limit_error(exc):
+                last_rate_limit = exc
+                _KEY_STATE[provider_name] = (idx + 1) % n
+                continue
+            if _is_auth_error(exc):
+                last_auth_error = exc
+                _KEY_STATE[provider_name] = (idx + 1) % n
+                continue
+            raise
+
+    if last_rate_limit is not None:
+        raise last_rate_limit
+    if last_auth_error is not None:
+        raise last_auth_error
+    raise RuntimeError(f"No available API keys for provider '{provider_name}'.")
+
+
+def _run_with_model(
+    client: OpenAI,
+    model_name: str,
+    base_messages: list[dict[str, Any]],
+    max_steps: int,
+    provider_name: str = "Groq",
+    client_entries: list[dict[str, Any]] | None = None,
+    run_usage: dict[str, dict[str, int]] | None = None,
+) -> tuple[str, list[dict[str, Any]]]:
+    messages = list(base_messages)
+    tool_steps: list[dict[str, Any]] = []
+    entries = (
+        client_entries
+        if client_entries
+        else [{"label": f"{provider_name} Key 1", "env_var": "", "client": client}]
+    )
+
+    for _ in range(max_steps):
+        response, _ = _call_with_key_failover(
+            provider_name,
+            entries,
+            model_name,
+            messages,
+            run_usage=run_usage,
+        )
+        msg = response.choices[0].message
+        tool_calls = getattr(msg, "tool_calls", None) or []
+
+        if not tool_calls:
+            return (msg.content or "No textual response was returned by the model.", tool_steps)
+
+        messages.append(
+            {
+                "role": "assistant",
+                "content": msg.content or "",
+                "tool_calls": [
+                    {
+                        "id": tc.id,
+                        "type": "function",
+                        "function": {
+                            "name": tc.function.name,
+                            "arguments": tc.function.arguments,
+                        },
+                    }
+                    for tc in tool_calls
+                ],
+            }
+        )
+
+        for tc in tool_calls:
+            tool_name = tc.function.name
+            raw_args = tc.function.arguments
+            tool_output = _execute_tool(tool_name, raw_args)
+
+            tool_steps.append(
+                {
+                    "tool": tool_name,
+                    "arguments": raw_args,
+                    "output": tool_output,
+                }
+            )
+
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "content": tool_output,
+                }
+            )
+
+    return (
+        "Reached the maximum number of tool-calling steps before completing the analysis. Please try a more specific question.",
+        tool_steps,
+    )
+
+
+def run_agent(
+    prompt: str,
+    provider_name: str = "Groq",
+    model_id: str | None = None,
+    max_steps: int = 6,
+    chat_history: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """
+    Runs the Tool Calling agent against tools in src/tools.py.
+    Rotates between named API keys on 429/401 and tracks token usage per key.
+    """
+    client_entries = _build_clients(provider_name)
+    models_to_try = (
+        [model_id.strip()]
+        if (model_id and model_id.strip())
+        else list_candidate_models(provider_name, limit=6)
+    )
+
+    base_messages: list[dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+    if chat_history:
+        for turn in chat_history:
+            if turn.get("role") in ("user", "assistant") and turn.get("content"):
+                base_messages.append({"role": turn["role"], "content": turn["content"]})
+    base_messages.append({"role": "user", "content": prompt})
+
+    last_error: Exception | None = None
+    for idx, candidate in enumerate(models_to_try):
+        run_usage: dict[str, dict[str, int]] = {}
+        try:
+            answer, tool_steps = _run_with_model(
+                client_entries[0]["client"],
+                candidate,
+                base_messages,
+                max_steps,
+                provider_name=provider_name,
+                client_entries=client_entries,
+                run_usage=run_usage,
+            )
+            return {
+                "answer": answer,
+                "model_used": candidate,
+                "provider_used": provider_name,
+                "tool_steps": tool_steps,
+                "keys_used": list(run_usage.keys()),
+                "token_usage_by_key": run_usage,
+            }
+        except Exception as e:
+            if _is_rate_limit_error(e):
+                last_error = RuntimeError(
+                    "Rate limit reached (429) across all configured API keys for the current provider/model. Please try again shortly or switch models."
+                )
+            else:
+                last_error = RuntimeError(f"The agent could not complete the request: {type(e).__name__}")
+            if idx < len(models_to_try) - 1:
+                continue
+            raise last_error
+
+    raise last_error or RuntimeError("Failed to run the agent.")
+
+
+===== FILE: C:\Users\shilo\OneDrive\שולחן העבודה\Invoice_match\src\tools.py =====
+import csv
+import json
+import os
+from datetime import datetime
+
+DATA_DIR = "data"
+PO_FILE = os.path.join(DATA_DIR, "purchase_orders.csv")
+GR_FILE = os.path.join(DATA_DIR, "goods_receipts.csv")
+INV_FILE = os.path.join(DATA_DIR, "invoices.csv")
+DECISIONS_FILE = os.path.join(DATA_DIR, "decisions.csv")
+
+
+def _read_csv(filepath: str) -> list[dict]:
+    if not os.path.exists(filepath):
+        raise FileNotFoundError(f"File not found: {filepath}")
+    with open(filepath, mode="r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _to_json(data: dict) -> str:
+    return json.dumps(data, ensure_ascii=False, indent=2)
+
+
+def _evaluate_invoice_internal(
+    inv_id: str,
+    invoices: list[dict],
+    pos: list[dict],
+    grs: list[dict],
+) -> dict:
+    inv_clean = inv_id.strip().upper()
+    inv = next((row for row in invoices if row["inv_id"].strip().upper() == inv_clean), None)
+    if not inv:
+        raise ValueError(f"Invoice '{inv_id}' was not found in the system")
+
+    po_id = inv["po_id"].strip().upper()
+    po = next((row for row in pos if row["po_id"].strip().upper() == po_id), None)
+    matching_grs = [row for row in grs if row["po_id"].strip().upper() == po_id]
+
+    discrepancies = []
+
+    # 1. Check Purchase Order existence
+    if not po:
+        discrepancies.append({
+            "type": "missing_po",
+            "description": "Purchase Order (PO) does not exist in the system",
+            "expected": "Valid Purchase Order",
+            "actual": inv["po_id"],
+        })
+
+    # 2. Check Goods Receipt existence
+    if not matching_grs:
+        discrepancies.append({
+            "type": "missing_gr",
+            "description": "No Goods Receipt (GR) was recorded for this order",
+            "expected": "Goods Receipt document",
+            "actual": "Missing GR",
+        })
+
+    # 3. Check duplicate invoice (same supplier, PO, and total amount)
+    inv_total = round(int(inv["qty_billed"]) * float(inv["unit_price"]), 2)
+    same_signature = [
+        row for row in invoices
+        if row["supplier"].strip() == inv["supplier"].strip()
+        and row["po_id"].strip().upper() == po_id
+        and round(int(row["qty_billed"]) * float(row["unit_price"]), 2) == inv_total
+    ]
+    if len(same_signature) > 1:
+        sorted_dups = sorted(same_signature, key=lambda r: (r["inv_date"], r["inv_id"]))
+        if inv["inv_id"] != sorted_dups[0]["inv_id"]:
+            discrepancies.append({
+                "type": "duplicate_invoice",
+                "description": (
+                    f"Duplicate of existing invoice {sorted_dups[0]['inv_id']} "
+                    f"with the same supplier, PO, and total amount"
+                ),
+                "expected": "Single invoice per PO and amount",
+                "actual": f"Duplicate of {sorted_dups[0]['inv_id']} (amount: {inv_total})",
+            })
+
+    # 4. Check billed quantity vs received quantity (qty_billed <= qty_received)
+    if matching_grs:
+        qty_billed = int(inv["qty_billed"])
+        qty_received = sum(int(g["qty_received"]) for g in matching_grs)
+        if qty_billed > qty_received:
+            discrepancies.append({
+                "type": "qty_exceeded",
+                "description": "Billed quantity exceeds received quantity",
+                "expected": qty_received,
+                "actual": qty_billed,
+            })
+
+    # 5. Check price variance against PO (up to 2% allowed)
+    if po:
+        po_price = float(po["unit_price"])
+        inv_price = float(inv["unit_price"])
+        if inv_price > po_price * 1.02 + 1e-6:
+            pct_diff = round(((inv_price - po_price) / po_price) * 100, 2)
+            discrepancies.append({
+                "type": "price_exceeded",
+                "description": f"Unit price exceeds PO price by {pct_diff}% (max allowed is 2%)",
+                "expected": po_price,
+                "actual": inv_price,
+            })
+
+    status = "blocked" if discrepancies else "matched"
+
+    return {
+        "inv_id": inv["inv_id"],
+        "po_id": inv["po_id"],
+        "supplier": inv["supplier"],
+        "item": inv["item"],
+        "total_amount": inv_total,
+        "status": status,
+        "discrepancies": discrepancies,
+        "documents": {
+            "purchase_order": po,
+            "goods_receipt": matching_grs[0] if matching_grs else None,
+            "invoice": inv,
+        },
+    }
+
+
+def list_invoices(
+    supplier: str | None = None,
+    from_date: str | None = None,
+    to_date: str | None = None,
+    status: str | None = None,
+) -> str:
+    """Returns a filtered list of invoices including 3-Way Match status (matched / blocked)."""
+    try:
+        invoices = _read_csv(INV_FILE)
+        pos = _read_csv(PO_FILE)
+        grs = _read_csv(GR_FILE)
+
+        status_filter = None
+        if status:
+            s = status.strip().lower()
+            if s in ("matched", "תואמת", "תואמות"):
+                status_filter = "matched"
+            elif s in ("blocked", "חסומה", "חסומות"):
+                status_filter = "blocked"
+            else:
+                return _to_json({"error": f"Invalid status: '{status}'. Use 'matched' or 'blocked'."})
+
+        results = []
+        for inv in invoices:
+            if supplier and supplier.strip().lower() not in inv["supplier"].lower():
+                continue
+            if from_date and inv["inv_date"] < from_date.strip():
+                continue
+            if to_date and inv["inv_date"] > to_date.strip():
+                continue
+
+            eval_res = _evaluate_invoice_internal(inv["inv_id"], invoices, pos, grs)
+            if status_filter and eval_res["status"] != status_filter:
+                continue
+
+            results.append({
+                "inv_id": inv["inv_id"],
+                "po_id": inv["po_id"],
+                "supplier": inv["supplier"],
+                "item": inv["item"],
+                "qty_billed": int(inv["qty_billed"]),
+                "unit_price": float(inv["unit_price"]),
+                "total_amount": eval_res["total_amount"],
+                "inv_date": inv["inv_date"],
+                "status": eval_res["status"],
+                "discrepancies_count": len(eval_res["discrepancies"]),
+            })
+
+        return _to_json({"count": len(results), "invoices": results})
+    except Exception as e:
+        return _to_json({"error": str(e)})
+
+
+def get_document(doc_type: str, doc_id: str) -> str:
+    """Retrieves a full document (po / gr / invoice) by its ID."""
+    try:
+        if not doc_type or not doc_id:
+            return _to_json({"error": "Both doc_type and doc_id are required."})
+
+        dtype = doc_type.strip().lower()
+        did = doc_id.strip().upper()
+
+        mapping = {
+            "po": (PO_FILE, "po_id"),
+            "gr": (GR_FILE, "gr_id"),
+            "invoice": (INV_FILE, "inv_id"),
+            "inv": (INV_FILE, "inv_id"),
+        }
+
+        if dtype not in mapping:
+            return _to_json({"error": f"Unknown doc_type: '{doc_type}'. Allowed values: po, gr, invoice."})
+
+        filepath, id_col = mapping[dtype]
+        rows = _read_csv(filepath)
+        doc = next((r for r in rows if r[id_col].strip().upper() == did), None)
+
+        if not doc:
+            return _to_json({"error": f"Document of type '{dtype}' with ID '{doc_id}' was not found."})
+
+        return _to_json({"doc_type": dtype, "document": doc})
+    except Exception as e:
+        return _to_json({"error": str(e)})
+
+
+def match_invoice(inv_id: str) -> str:
+    """Runs a full 3-Way Match check for an invoice against its PO and GR."""
+    try:
+        if not inv_id:
+            return _to_json({"error": "inv_id is required."})
+        invoices = _read_csv(INV_FILE)
+        pos = _read_csv(PO_FILE)
+        grs = _read_csv(GR_FILE)
+        result = _evaluate_invoice_internal(inv_id, invoices, pos, grs)
+        return _to_json(result)
+    except Exception as e:
+        return _to_json({"error": str(e)})
+
+
+def record_decision(inv_id: str, decision: str, reason: str) -> str:
+    """Logs a user/agent decision (approve / hold / reject) to data/decisions.csv."""
+    try:
+        if not inv_id or not decision:
+            return _to_json({"error": "Both inv_id and decision are required."})
+
+        dec_clean = decision.strip().lower()
+        if dec_clean not in ("approve", "hold", "reject"):
+            return _to_json({"error": f"Invalid decision: '{decision}'. Allowed values: approve, hold, reject."})
+
+        invoices = _read_csv(INV_FILE)
+        pos = _read_csv(PO_FILE)
+        grs = _read_csv(GR_FILE)
+        eval_res = _evaluate_invoice_internal(inv_id, invoices, pos, grs)
+
+        file_exists = os.path.exists(DECISIONS_FILE)
+        fieldnames = [
+            "timestamp",
+            "inv_id",
+            "po_id",
+            "supplier",
+            "total_amount",
+            "invoice_status",
+            "decision",
+            "reason",
+        ]
+
+        row = {
+            "timestamp": datetime.now().isoformat(timespec="seconds"),
+            "inv_id": eval_res["inv_id"],
+            "po_id": eval_res["po_id"],
+            "supplier": eval_res["supplier"],
+            "total_amount": eval_res["total_amount"],
+            "invoice_status": eval_res["status"],
+            "decision": dec_clean,
+            "reason": (reason or "").strip(),
+        }
+
+        with open(DECISIONS_FILE, mode="a", encoding="utf-8-sig", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            if not file_exists:
+                writer.writeheader()
+            writer.writerow(row)
+
+        return _to_json({
+            "success": True,
+            "message": f"Decision '{dec_clean}' for invoice {eval_res['inv_id']} was saved successfully.",
+            "recorded": row,
+        })
+    except Exception as e:
+        return _to_json({"error": str(e)})
+
+
+TOOL_SCHEMAS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "list_invoices",
+            "description": "List and filter invoices by supplier name (partial match), date range, or match status (matched / blocked).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "supplier": {"type": "string", "description": "Supplier name or substring"},
+                    "from_date": {"type": "string", "description": "Start date in YYYY-MM-DD format"},
+                    "to_date": {"type": "string", "description": "End date in YYYY-MM-DD format"},
+                    "status": {"type": "string", "enum": ["matched", "blocked"], "description": "Filter by 3-Way Match status"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_document",
+            "description": "Retrieve full details of a single document by doc_type (po, gr, invoice) and doc_id.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "doc_type": {"type": "string", "enum": ["po", "gr", "invoice"], "description": "Document type"},
+                    "doc_id": {"type": "string", "description": "Document ID, e.g., PO-1001, GR-1001, or INV-1001"},
+                },
+                "required": ["doc_type", "doc_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "match_invoice",
+            "description": "Perform a deterministic 3-Way Match check for an invoice against its PO and GR, returning status and discrepancies.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "inv_id": {"type": "string", "description": "Invoice ID, e.g., INV-1001"},
+                },
+                "required": ["inv_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "record_decision",
+            "description": "Record a decision (approve, hold, reject) and reason for an invoice in the decisions log.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "inv_id": {"type": "string", "description": "Invoice ID"},
+                    "decision": {"type": "string", "enum": ["approve", "hold", "reject"], "description": "Decision to record"},
+                    "reason": {"type": "string", "description": "Justification for the decision"},
+                },
+                "required": ["inv_id", "decision", "reason"],
+            },
+        },
+    },
+]
+
+
+===== FILE: C:\Users\shilo\OneDrive\שולחן העבודה\Invoice_match\app.py =====
+import html as _html
+import json
+import os
+
+import pandas as pd
+import streamlit as st
+
+from src.agent import PROVIDERS, list_candidate_models, run_agent
+from src.tools import (
+    DECISIONS_FILE,
+    list_invoices,
+    match_invoice,
+    record_decision,
+)
+
+st.set_page_config(
+    page_title="Invoice Match | 3-Way Match Workbench",
+    page_icon="🧾",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ─────────────────────────────────────────────────────────────
+#  Design system (LTR English)
+# ─────────────────────────────────────────────────────────────
+CSS = """
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --ink: #14171f;
+    --ink-2: #4a5160;
+    --ink-3: #7b8394;
+    --paper: #f5f6f8;
+    --card: #ffffff;
+    --line: #e3e6ec;
+    --ok: #0b7a55;      --ok-bg: #e6f4ee;     --ok-line: #b7dccb;
+    --bad: #c2321f;     --bad-bg: #fbece9;    --bad-line: #efc0b8;
+    --warn: #a8650a;    --warn-bg: #fbf1de;   --warn-line: #ecd29c;
+    --accent: #2b44d6;  --accent-bg: #eaedfc;
+    --radius: 10px;
+}
+
+html, body, [class*="css"], .stApp, button, input, textarea, select {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif !important;
+}
+.stApp { background: var(--paper); color: var(--ink); }
+.main .block-container {
+    direction: ltr;
+    max-width: 1320px;
+    padding-top: 1.6rem;
+    padding-bottom: 3.5rem;
+}
+.stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp li { text-align: left; }
+header[data-testid="stHeader"] { background: transparent; }
+#MainMenu, footer { visibility: hidden; }
+
+.num, .mono-val { font-variant-numeric: tabular-nums; }
+
+/* ── Title bar ── */
+.titlebar { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:1.1rem; }
+.titlebar h1 { font-size:1.7rem !important; font-weight:700 !important; margin:0 !important; padding:0 !important; color:var(--ink) !important; letter-spacing:-0.01em; }
+.titlebar p { margin:0.3rem 0 0 0; color:var(--ink-2); font-size:0.95rem; max-width:65ch; }
+.titlebar .stamp { display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--ink-2); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:0.35rem 0.8rem; white-space:nowrap; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px var(--ok-bg); }
+
+/* ── Summary strip ── */
+.strip { display:grid; grid-template-columns:1.1fr 1fr 1fr 1.2fr; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; direction:ltr; }
+.cell { padding:1.05rem 1.3rem; border-inline-start:1px solid var(--line); text-align:left; }
+.cell:first-child { border-inline-start:none; }
+.cell .lbl { font-size:0.84rem; color:var(--ink-2); font-weight:500; }
+.cell .val { font-size:1.8rem; font-weight:700; line-height:1.15; margin-top:0.25rem; color:var(--ink); }
+.cell .sub { font-size:0.8rem; color:var(--ink-3); margin-top:0.2rem; }
+.cell.ok .val { color:var(--ok); }
+.cell.bad .val { color:var(--bad); }
+.ratio { height:8px; background:var(--bad-bg); border-radius:99px; overflow:hidden; margin-top:0.7rem; display:flex; direction:ltr; }
+.ratio > span { display:block; height:100%; background:var(--ok); }
+
+/* ── Tabs ── */
+.stTabs [data-baseweb="tab-list"] { gap:4px; border-bottom:1px solid var(--line); }
+.stTabs [data-baseweb="tab"] { height:44px; padding:0 1.1rem; color:var(--ink-2); font-weight:500; border-radius:8px 8px 0 0; }
+.stTabs [aria-selected="true"] { color:var(--accent) !important; font-weight:600; }
+.stTabs [data-baseweb="tab-highlight"] { background:var(--accent) !important; height:3px; }
+.stTabs [data-baseweb="tab-border"] { display:none; }
+
+/* ── Sidebar ── */
+section[data-testid="stSidebar"] {
+    background: var(--card);
+    border-inline-end: 1px solid var(--line);
+}
+section[data-testid="stSidebar"] > div:first-child,
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    direction: ltr;
+    text-align: left;
+}
+section[data-testid="stSidebar"] h2 {
+    font-size: 1.05rem !important;
+    font-weight: 700;
+}
+.side-note {
+    font-size: 0.82rem;
+    color: var(--ink-3);
+    margin: -0.3rem 0 0.8rem 0;
+}
+div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
+    border-radius: 8px !important;
+}
+
+/* ── Buttons ── */
+.stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
+    border-radius:8px; font-weight:600; border:1px solid var(--line); transition:border-color .15s, background .15s;
+}
+.stButton > button:hover, .stDownloadButton > button:hover { border-color:var(--accent); color:var(--accent); }
+.stFormSubmitButton > button[kind="primary"], .stButton > button[kind="primary"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+.stFormSubmitButton > button[kind="primary"]:hover { background:#2238b8; color:#fff; }
+:focus-visible { outline:2px solid var(--accent) !important; outline-offset:2px; }
+
+/* ── Verdict banner ── */
+.verdict { display:flex; align-items:center; gap:16px; padding:1rem 1.3rem; border-radius:var(--radius); border:1px solid; margin:0.4rem 0 1.2rem 0; direction:ltr; }
+.verdict.ok  { background:var(--ok-bg);  border-color:var(--ok-line); }
+.verdict.bad { background:var(--bad-bg); border-color:var(--bad-line); }
+.verdict .ico { width:44px; height:44px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.35rem; font-weight:700; color:#fff; }
+.verdict.ok .ico { background:var(--ok); }
+.verdict.bad .ico { background:var(--bad); }
+.verdict .ttl { font-size:1.12rem; font-weight:700; text-align:left; }
+.verdict.ok .ttl { color:var(--ok); }
+.verdict.bad .ttl { color:var(--bad); }
+.verdict .meta { font-size:0.9rem; color:var(--ink-2); margin-top:0.1rem; text-align:left; }
+.verdict .amount { margin-inline-start:auto; text-align:right; font-size:1.5rem; font-weight:700; color:var(--ink); }
+
+/* ── The trace: PO → GR → Invoice ── */
+.trace { display:flex; align-items:center; direction:ltr; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem 1.6rem; margin-bottom:1.1rem; }
+.node { display:flex; flex-direction:column; align-items:center; gap:0.45rem; min-width:128px; }
+.node .disc { width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:700; border:2px solid; background:var(--card); }
+.node .nm { font-weight:600; font-size:0.95rem; }
+.node .st { font-size:0.8rem; font-weight:500; }
+.node.ok .disc   { border-color:var(--ok);   color:var(--ok);   background:var(--ok-bg); }
+.node.ok .st     { color:var(--ok); }
+.node.bad .disc  { border-color:var(--bad);  color:var(--bad);  background:var(--bad-bg); }
+.node.bad .st    { color:var(--bad); }
+.node.warn .disc { border-color:var(--warn); color:var(--warn); background:var(--warn-bg); }
+.node.warn .st   { color:var(--warn); }
+.link { flex:1; height:0; border-top:2px solid var(--ok); margin:0 0.4rem 1.6rem 0.4rem; position:relative; }
+.link.bad  { border-top:2px dashed var(--bad); }
+.link.warn { border-top:2px dashed var(--warn); }
+
+/* ── Discrepancies ── */
+.sec-title { font-size:1.05rem; font-weight:700; margin:1.3rem 0 0.6rem 0; color:var(--ink); text-align:left; }
+.disc-card { display:flex; gap:14px; align-items:flex-start; direction:ltr; background:var(--card); border:1px solid var(--line); border-inline-start:4px solid var(--bad); border-radius:var(--radius); padding:0.85rem 1.1rem; margin-bottom:0.6rem; text-align:left; }
+.disc-card .di { font-size:1.2rem; line-height:1.4; }
+.disc-card .dt { font-weight:700; font-size:0.98rem; }
+.disc-card .dd { color:var(--ink-2); font-size:0.9rem; margin-top:0.15rem; }
+.cmp { display:flex; gap:10px; margin-top:0.55rem; flex-wrap:wrap; }
+.chip { display:inline-flex; gap:6px; align-items:center; padding:0.18rem 0.6rem; border-radius:6px; font-size:0.84rem; font-weight:600; }
+.chip.exp { background:var(--ok-bg); color:var(--ok); }
+.chip.act { background:var(--bad-bg); color:var(--bad); }
+.chip small { font-weight:500; opacity:.8; }
+
+/* ── Document panels ── */
+.doc { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:0.2rem 1.15rem 0.7rem 1.15rem; height:100%; direction:ltr; }
+.doc-h { display:flex; justify-content:space-between; align-items:center; padding:0.9rem 0 0.7rem 0; border-bottom:1px solid var(--line); margin-bottom:0.3rem; font-weight:700; font-size:1.02rem; }
+.pill { display:inline-block; padding:0.14rem 0.65rem; border-radius:999px; font-size:0.78rem; font-weight:600; border:1px solid; }
+.pill.ok   { background:var(--ok-bg);   color:var(--ok);   border-color:var(--ok-line); }
+.pill.bad  { background:var(--bad-bg);  color:var(--bad);  border-color:var(--bad-line); }
+.pill.warn { background:var(--warn-bg); color:var(--warn); border-color:var(--warn-line); }
+.kv { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:0.45rem 0.5rem; margin:0 -0.5rem; border-radius:6px; font-size:0.91rem; }
+.kv + .kv { border-top:1px solid #f0f2f5; }
+.kv .k { color:var(--ink-3); text-align:left; }
+.kv .v { color:var(--ink); font-weight:600; text-align:right; }
+.kv.flag { background:var(--bad-bg); border-top-color:transparent; }
+.kv.flag .v { color:var(--bad); }
+.kv.flag .k { color:var(--bad); }
+.empty { text-align:center; color:var(--bad); font-weight:600; padding:2.2rem 0.5rem; }
+.empty span { display:block; font-size:1.8rem; margin-bottom:0.4rem; opacity:.7; }
+
+/* ── Decision log ── */
+.tally { display:flex; gap:10px; margin-bottom:0.9rem; flex-wrap:wrap; direction:ltr; }
+.tally .pill { font-size:0.86rem; padding:0.25rem 0.8rem; }
+
+/* ── Agent box ── */
+.agent-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:0.6rem; direction:ltr; }
+.agent-chip { background:var(--accent-bg); color:var(--accent); font-size:0.78rem; font-weight:600; padding:0.18rem 0.65rem; border-radius:999px; }
+
+div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+div[data-testid="stForm"] { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); }
+
+@media (max-width: 900px) {
+    .strip { grid-template-columns:1fr 1fr; }
+    .cell { border-inline-start:none; border-top:1px solid var(--line); }
+    .trace { padding:1rem; }
+    .node { min-width:84px; }
+    .titlebar { flex-direction:column; align-items:flex-start; }
+}
+"""
+st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
+
+# ─────────────────────────────────────────────────────────────
+#  Labels
+# ─────────────────────────────────────────────────────────────
+FIELD_LABELS = {
+    "inv_id": "Invoice ID",
+    "po_id": "Purchase Order ID (PO)",
+    "gr_id": "Goods Receipt ID (GR)",
+    "supplier": "Supplier",
+    "item": "Item",
+    "qty_billed": "Quantity Billed",
+    "qty_ordered": "Quantity Ordered",
+    "qty_received": "Quantity Received",
+    "unit_price": "Unit Price",
+    "inv_date": "Invoice Date",
+    "po_date": "PO Date",
+    "gr_date": "GR Date",
+}
+
+DISCREPANCY_LABELS = {
+    "missing_po": "Missing Purchase Order (PO)",
+    "missing_gr": "Missing Goods Receipt (GR)",
+    "duplicate_invoice": "Duplicate Invoice",
+    "qty_exceeded": "Quantity Exceeds GR",
+    "price_exceeded": "Price Exceeds PO (>2%)",
+}
+
+DISCREPANCY_ICONS = {
+    "missing_po": "📄",
+    "missing_gr": "📦",
+    "duplicate_invoice": "🧾",
+    "qty_exceeded": "⚖️",
+    "price_exceeded": "💱",
+}
+
+FLAGGED_FIELDS = {
+    "qty_exceeded": {"invoice": {"qty_billed"}, "goods_receipt": {"qty_received"}},
+    "price_exceeded": {"invoice": {"unit_price"}, "purchase_order": {"unit_price"}},
+    "duplicate_invoice": {"invoice": {"inv_id"}},
+}
+
+DECISION_VIEW = {
+    "approve": ("Approved", "ok"),
+    "hold": ("On Hold", "warn"),
+    "reject": ("Rejected", "bad"),
+}
+
+PRICE_FIELDS = {"unit_price"}
+
+
+# ─────────────────────────────────────────────────────────────
+#  Helpers
+# ─────────────────────────────────────────────────────────────
+def esc(v) -> str:
+    return _html.escape(str(v))
+
+
+def render(markup: str) -> None:
+    st.markdown("".join(line.strip() for line in markup.splitlines()), unsafe_allow_html=True)
+
+
+def fmt_value(key: str, v) -> str:
+    if key in PRICE_FIELDS:
+        try:
+            return f"₪{float(v):,.2f}"
+        except (TypeError, ValueError):
+            return esc(v)
+    return esc(v)
+
+
+def render_title() -> None:
+    render(
+        """
+        <div class="titlebar">
+            <div>
+                <h1>Invoice Match · 3-Way Match</h1>
+                <p>Deterministic verification of supplier invoices against Purchase Orders and Goods Receipts, with discrepancy detection and a tool-calling AI agent.</p>
+            </div>
+            <div class="stamp"><span class="dot"></span>Verification Active</div>
+        </div>
+        """
+    )
+
+
+def render_summary(total, matched, blocked, total_val, blocked_val, rate) -> None:
+    ok_w = rate if total else 0
+    render(
+        f"""
+        <div class="strip">
+            <div class="cell">
+                <div class="lbl">Invoices in View</div>
+                <div class="val num">{total:,}</div>
+                <div class="ratio"><span style="width:{ok_w:.1f}%"></span></div>
+                <div class="sub">{rate:.1f}% matched</div>
+            </div>
+            <div class="cell ok">
+                <div class="lbl">Matched</div>
+                <div class="val num">{matched:,}</div>
+                <div class="sub">Ready for payment</div>
+            </div>
+            <div class="cell bad">
+                <div class="lbl">Blocked</div>
+                <div class="val num">{blocked:,}</div>
+                <div class="sub">Needs review: <span class="num">₪{blocked_val:,.0f}</span></div>
+            </div>
+            <div class="cell">
+                <div class="lbl">Total Invoice Value</div>
+                <div class="val num">₪{total_val:,.2f}</div>
+                <div class="sub">Total billed in view</div>
+            </div>
+        </div>
+        """
+    )
+
+
+def render_verdict(res: dict) -> None:
+    amount = f"₪{float(res['total_amount']):,.2f}"
+    if res["status"] == "matched":
+        render(
+            f"""
+            <div class="verdict ok">
+                <div class="ico">✓</div>
+                <div>
+                    <div class="ttl">Invoice passed all 3-Way Match checks</div>
+                    <div class="meta"><span class="num">{esc(res['inv_id'])}</span> · {esc(res['supplier'])}</div>
+                </div>
+                <div class="amount num">{amount}</div>
+            </div>
+            """
+        )
+    else:
+        n = len(res["discrepancies"])
+        render(
+            f"""
+            <div class="verdict bad">
+                <div class="ico">!</div>
+                <div>
+                    <div class="ttl">Invoice is blocked for payment ({n} discrepanc{"y" if n == 1 else "ies"} found)</div>
+                    <div class="meta"><span class="num">{esc(res['inv_id'])}</span> · {esc(res['supplier'])}</div>
+                </div>
+                <div class="amount num">{amount}</div>
+            </div>
+            """
+        )
+
+
+def render_trace(docs: dict, discrepancies: list) -> None:
+    types = {d["type"] for d in discrepancies}
+    po_state = "bad" if docs["purchase_order"] is None else ("warn" if "price_exceeded" in types else "ok")
+    gr_state = "bad" if docs["goods_receipt"] is None else ("warn" if "qty_exceeded" in types else "ok")
+    inv_state = "warn" if "duplicate_invoice" in types else "ok"
+
+    icon = {"ok": "✓", "bad": "✕", "warn": "!"}
+    text = {
+        "po": {"ok": "Valid", "bad": "Missing", "warn": "Price Variance"},
+        "gr": {"ok": "Valid", "bad": "Missing", "warn": "Qty Variance"},
+        "inv": {"ok": "Valid", "bad": "Not Found", "warn": "Duplicate"},
+    }
+    rank = {"ok": 0, "warn": 1, "bad": 2}
+
+    def link(a: str, b: str) -> str:
+        worst = max((a, b), key=lambda s: rank[s])
+        return f'<div class="link {"" if worst == "ok" else worst}"></div>'
+
+    def node(kind: str, name: str, state: str) -> str:
+        return (
+            f'<div class="node {state}"><div class="disc">{icon[state]}</div>'
+            f'<div class="nm">{name}</div><div class="st">{text[kind][state]}</div></div>'
+        )
+
+    render(
+        f"""
+        <div class="trace">
+            {node("po", "Purchase Order", po_state)}
+            {link(po_state, gr_state)}
+            {node("gr", "Goods Receipt", gr_state)}
+            {link(gr_state, inv_state)}
+            {node("inv", "Invoice", inv_state)}
+        </div>
+        """
+    )
+
+
+def render_discrepancy(d: dict) -> None:
+    title = DISCREPANCY_LABELS.get(d["type"], d["type"])
+    icon = DISCREPANCY_ICONS.get(d["type"], "⚠️")
+    render(
+        f"""
+        <div class="disc-card">
+            <div class="di">{icon}</div>
+            <div style="flex:1">
+                <div class="dt">{esc(title)}</div>
+                <div class="dd">{esc(d['description'])}</div>
+                <div class="cmp">
+                    <span class="chip exp"><small>Expected</small><span class="mono-val">{esc(d['expected'])}</span></span>
+                    <span class="chip act"><small>Actual</small><span class="mono-val">{esc(d['actual'])}</span></span>
+                </div>
+            </div>
+        </div>
+        """
+    )
+
+
+def render_doc_panel(title: str, doc: dict | None, doc_key: str, state: str,
+                     badge_text: str, empty_text: str, flagged: set) -> None:
+    head = f'<div class="doc-h"><span>{title}</span><span class="pill {state}">{badge_text}</span></div>'
+    if not doc:
+        render(f'<div class="doc">{head}<div class="empty"><span>∅</span>{esc(empty_text)}</div></div>')
+        return
+
+    rows = []
+    for k, v in doc.items():
+        cls = "kv flag" if k in flagged else "kv"
+        rows.append(
+            f'<div class="{cls}"><span class="k">{esc(FIELD_LABELS.get(k, k))}</span>'
+            f'<span class="v">{fmt_value(k, v)}</span></div>'
+        )
+    render(f'<div class="doc">{head}{"".join(rows)}</div>')
+
+
+def flagged_for(doc_key: str, discrepancies: list) -> set:
+    out: set = set()
+    for d in discrepancies:
+        out |= FLAGGED_FIELDS.get(d["type"], {}).get(doc_key, set())
+    return out
+
+
+def reset_filters() -> None:
+    st.session_state["f_status"] = "all"
+    st.session_state["f_supplier"] = ""
+    st.session_state["f_from"] = ""
+    st.session_state["f_to"] = ""
+
+
+def _default_provider() -> str:
+    if os.getenv("GROQ_API_KEY"):
+        return "Groq"
+    for p_name, cfg in PROVIDERS.items():
+        if os.getenv(cfg["env_key"]):
+            return p_name
+    return "Groq"
+
+
+def _handle_agent_prompt(prompt_text: str, provider_name: str, selected_model: str | None) -> None:
+    cleaned = (prompt_text or "").strip()
+    if not cleaned:
+        return
+
+    st.session_state.setdefault("agent_messages", [])
+    history_for_model = [
+        {"role": m["role"], "content": m["content"]}
+        for m in st.session_state["agent_messages"]
+        if m.get("role") in ("user", "assistant") and m.get("content")
+    ]
+
+    st.session_state["agent_messages"].append({"role": "user", "content": cleaned})
+
+    with st.spinner("The agent is querying data and running tools..."):
+        try:
+            result = run_agent(
+                prompt=cleaned,
+                provider_name=provider_name,
+                model_id=selected_model,
+                chat_history=history_for_model,
+            )
+            st.session_state["agent_messages"].append(
+                {
+                    "role": "assistant",
+                    "content": result["answer"],
+                    "model_used": result.get("model_used"),
+                    "provider_used": result.get("provider_used"),
+                    "tool_steps": result.get("tool_steps", []),
+                }
+            )
+            if any(step.get("tool") == "record_decision" for step in result.get("tool_steps", [])):
+                st.session_state["flash"] = "Decision recorded in the audit log."
+        except Exception as e:
+            st.session_state["agent_messages"].append(
+                {
+                    "role": "assistant",
+                    "content": str(e),
+                    "model_used": selected_model or "auto",
+                    "provider_used": provider_name,
+                    "tool_steps": [],
+                }
+            )
+
+
+# ─────────────────────────────────────────────────────────────
+#  Page
+# ─────────────────────────────────────────────────────────────
+if "flash" in st.session_state:
+    st.toast(st.session_state.pop("flash"), icon="✅")
+
+render_title()
+
+with st.sidebar:
+    st.markdown("## Filters & Search")
+    st.markdown('<div class="side-note">Filters apply across all tabs</div>', unsafe_allow_html=True)
+    status_choice = st.selectbox(
+        "Match Status",
+        options=["all", "matched", "blocked"],
+        key="f_status",
+        format_func=lambda s: {
+            "all": "All invoices",
+            "matched": "Matched only",
+            "blocked": "Blocked only",
+        }[s],
+    )
+    supplier_q = st.text_input("Supplier", key="f_supplier", placeholder="e.g., Delta")
+    col_d1, col_d2 = st.columns(2)
+    with col_d1:
+        from_d = st.text_input("From Date", key="f_from", placeholder="YYYY-MM-DD")
+    with col_d2:
+        to_d = st.text_input("To Date", key="f_to", placeholder="YYYY-MM-DD")
+
+    st.button("Reset Filters", width="stretch", on_click=reset_filters)
+
+    st.divider()
+    st.markdown("## AI Agent Settings")
+    default_prov = _default_provider()
+    provider_options = list(PROVIDERS.keys())
+    prov_idx = provider_options.index(default_prov) if default_prov in provider_options else 0
+    agent_provider = st.selectbox("Provider", options=provider_options, index=prov_idx, key="ag_provider")
+
+    model_choice_mode = st.selectbox(
+        "Model Selection",
+        options=["auto", "custom"],
+        format_func=lambda m: "Auto (with fallback)" if m == "auto" else "Select model manually",
+        key="ag_model_mode",
+    )
+    chosen_manual_model: str | None = None
+    if model_choice_mode == "custom":
+        try:
+            avail_models = list_candidate_models(agent_provider, limit=12)
+            if avail_models:
+                chosen_manual_model = st.selectbox("Model", options=avail_models, key="ag_manual_model")
+        except Exception:
+            st.caption("Unable to load the model list right now.")
+
+raw_list = list_invoices(
+    supplier=supplier_q.strip() or None,
+    from_date=from_d.strip() or None,
+    to_date=to_d.strip() or None,
+    status=None if status_choice == "all" else status_choice,
+)
+list_data = json.loads(raw_list)
+
+if "error" in list_data:
+    st.error(f"Error loading invoices: {list_data['error']}")
+    st.stop()
+
+invoices = list_data["invoices"]
+
+total_inv = len(invoices)
+matched_inv = sum(1 for x in invoices if x["status"] == "matched")
+blocked_inv = sum(1 for x in invoices if x["status"] == "blocked")
+total_val = sum(float(x["total_amount"]) for x in invoices)
+blocked_val = sum(float(x["total_amount"]) for x in invoices if x["status"] == "blocked")
+match_rate = (matched_inv / total_inv * 100) if total_inv else 0.0
+
+render_summary(total_inv, matched_inv, blocked_inv, total_val, blocked_val, match_rate)
+st.markdown("<div style='height:0.9rem'></div>", unsafe_allow_html=True)
+
+tab_queue, tab_review, tab_agent, tab_audit = st.tabs([
+    "Invoice Queue",
+    "3-Way Match & Decision",
+    "AI Agent",
+    "Decision Log",
+])
+
+# ── Queue ──
+with tab_queue:
+    if not invoices:
+        st.info("No invoices match the selected filters. Try widening the date range or resetting filters.")
+    else:
+        df = pd.DataFrame(invoices)
+        df["Display Status"] = df["status"].map({
+            "matched": "✅ Matched",
+            "blocked": "⛔ Blocked",
+        })
+        display_cols = [
+            "inv_id", "po_id", "supplier", "item", "qty_billed",
+            "unit_price", "total_amount", "inv_date", "Display Status",
+            "discrepancies_count",
+        ]
+        st.dataframe(
+            df[display_cols],
+            width="stretch",
+            hide_index=True,
+            height=440,
+            column_config={
+                "inv_id": "Invoice",
+                "po_id": "Purchase Order",
+                "supplier": "Supplier",
+                "item": "Item",
+                "qty_billed": st.column_config.NumberColumn("Qty", format="%d"),
+                "unit_price": st.column_config.NumberColumn("Unit Price", format="₪%.2f"),
+                "total_amount": st.column_config.NumberColumn("Total Amount", format="₪%.2f"),
+                "inv_date": "Date",
+                "Display Status": "Status",
+                "discrepancies_count": st.column_config.ProgressColumn(
+                    "Discrepancies", format="%d", min_value=0,
+                    max_value=max(int(df["discrepancies_count"].max()), 1),
+                ),
+            },
+        )
+
+# ── Review ──
+with tab_review:
+    if not invoices:
+        st.info("No invoices available for review under the current filters.")
+    else:
+        inv_options = [x["inv_id"] for x in invoices]
+        default_idx = next((i for i, x in enumerate(invoices) if x["status"] == "blocked"), 0)
+        by_id = {x["inv_id"]: x for x in invoices}
+
+        selected_inv = st.selectbox(
+            "Select an invoice for detailed review",
+            options=inv_options,
+            index=default_idx,
+            format_func=lambda i: (
+                f"{i} — {by_id[i]['supplier']} | ₪{float(by_id[i]['total_amount']):,.2f} | "
+                f"{'⛔ Blocked' if by_id[i]['status'] == 'blocked' else '✅ Matched'}"
+            ),
+        )
+
+        match_res = json.loads(match_invoice(selected_inv))
+        if "error" in match_res:
+            st.error(match_res["error"])
+        else:
+            docs = match_res["documents"]
+            discrepancies = match_res.get("discrepancies", [])
+            is_blocked = match_res.get("status") != "matched"
+
+            render_verdict(match_res)
+            render_trace(docs, discrepancies)
+
+            if discrepancies:
+                st.markdown('<div class="sec-title">Discrepancies Found</div>', unsafe_allow_html=True)
+                for d in discrepancies:
+                    render_discrepancy(d)
+
+            st.markdown('<div class="sec-title">Document Comparison</div>', unsafe_allow_html=True)
+            c_po, c_gr, c_inv = st.columns(3)
+
+            with c_po:
+                has_po = docs["purchase_order"] is not None
+                render_doc_panel(
+                    "📄 Purchase Order", docs["purchase_order"], "purchase_order",
+                    "ok" if has_po else "bad",
+                    "Found" if has_po else "Missing",
+                    "No purchase order exists in the system for this invoice.",
+                    flagged_for("purchase_order", discrepancies),
+                )
+            with c_gr:
+                has_gr = docs["goods_receipt"] is not None
+                render_doc_panel(
+                    "📦 Goods Receipt", docs["goods_receipt"], "goods_receipt",
+                    "ok" if has_gr else "bad",
+                    "Found" if has_gr else "Missing",
+                    "No goods receipt was recorded for this purchase order.",
+                    flagged_for("goods_receipt", discrepancies),
+                )
+            with c_inv:
+                render_doc_panel(
+                    "🧾 Invoice", docs["invoice"], "invoice", "ok",
+                    "Found", "Invoice not found.",
+                    flagged_for("invoice", discrepancies),
+                )
+
+            st.markdown('<div class="sec-title">Record Decision</div>', unsafe_allow_html=True)
+
+            with st.form(key=f"form_{selected_inv}"):
+                f1, f2, f3 = st.columns([1.3, 2.7, 1])
+                with f1:
+                    decision_val = st.selectbox(
+                        "Decision",
+                        options=["approve", "hold", "reject"],
+                        format_func=lambda x: {
+                            "approve": "✅ Approve",
+                            "hold": "⏸️ Hold for review",
+                            "reject": "❌ Reject",
+                        }[x],
+                    )
+                with f2:
+                    reason_val = st.text_input(
+                        "Reason",
+                        placeholder="e.g., Price variance approved per supplier agreement",
+                    )
+                with f3:
+                    st.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
+                    save_btn = st.form_submit_button("Save Decision", width="stretch", type="primary")
+
+                explicit_confirm = st.checkbox(
+                    "I explicitly confirm recording this decision in the audit log (required especially to approve a blocked invoice).",
+                    key=f"confirm_{selected_inv}",
+                )
+
+                if save_btn:
+                    if is_blocked and decision_val == "approve" and not reason_val.strip():
+                        st.warning("A reason is required to approve a blocked invoice.")
+                    elif not explicit_confirm:
+                        st.warning("Please check the explicit confirmation box before saving the decision.")
+                    else:
+                        out = json.loads(record_decision(selected_inv, decision_val, reason_val))
+                        if out.get("success"):
+                            st.session_state["flash"] = out["message"]
+                            st.rerun()
+                        else:
+                            st.error(out.get("error", "Error saving decision"))
+
+# ── AI Agent ──
+with tab_agent:
+    st.markdown("### 🤖 AI Agent for 3-Way Match Verification")
+    st.caption("The agent uses deterministic tools to verify invoices, explain discrepancies (expected vs. actual), recommend decisions, and only writes to the decision log after explicit user confirmation.")
+
+    top_ag_1, top_ag_2 = st.columns([4, 1])
+    with top_ag_1:
+        st.markdown("**Quick example prompts:**")
+    with top_ag_2:
+        if st.button("New Chat", width="stretch", key="ag_new_chat"):
+            st.session_state["agent_messages"] = []
+            st.rerun()
+
+    q_col1, q_col2, q_col3, q_col4 = st.columns(4)
+    quick_prompts = [
+        ("Check INV-1001", "Check invoice INV-1001 against PO and GR, explain the result, and recommend a decision."),
+        ("Blocked Invoices", "Which invoices are currently blocked in the system, and what are the main discrepancies?"),
+        ("Duplicate / Missing GR", "Find invoices with a missing goods receipt or duplicate invoice flag and show expected vs. actual values."),
+        ("Unanswerable Question", "Why did the supplier raise prices?"),
+    ]
+    for btn_col, (btn_label, btn_prompt) in zip([q_col1, q_col2, q_col3, q_col4], quick_prompts):
+        with btn_col:
+            if st.button(btn_label, width="stretch"):
+                _handle_agent_prompt(btn_prompt, agent_provider, chosen_manual_model)
+                st.rerun()
+
+    st.divider()
+    st.session_state.setdefault("agent_messages", [])
+
+    if not st.session_state["agent_messages"]:
+        st.info("Ask a question below — e.g., *\"Can we approve a specific blocked invoice, and what are the expected vs. actual values?\"*")
+
+    for msg in st.session_state["agent_messages"]:
+        with st.chat_message(msg["role"]):
+            if msg["role"] == "assistant":
+                steps = msg.get("tool_steps") or []
+                tools_used = ", ".join(s["tool"] for s in steps) if steps else "no tool call"
+                render(
+                    f"""
+                    <div class="agent-meta">
+                        <span class="agent-chip">Provider: {esc(msg.get('provider_used', ''))}</span>
+                        <span class="agent-chip">Model: {esc(msg.get('model_used', ''))}</span>
+                        <span class="agent-chip">Tools: {esc(tools_used)}</span>
+                    </div>
+                    """
+                )
+            st.markdown(msg["content"])
+
+            if msg.get("tool_steps"):
+                with st.expander(f"Agent steps & tool calls ({len(msg['tool_steps'])})"):
+                    for s in msg["tool_steps"]:
+                        st.markdown(f"**Tool:** `{s['tool']}`")
+                        st.markdown("**Arguments:**")
+                        st.code(s.get("arguments") or "{}", language="json")
+                        st.markdown("**Tool output:**")
+                        st.code(s.get("output") or "", language="json")
+
+    user_prompt = st.chat_input("Ask the agent about invoices, orders, discrepancies, or request recording a decision...")
+    if user_prompt:
+        _handle_agent_prompt(user_prompt, agent_provider, chosen_manual_model)
+        st.rerun()
+
+# ── Audit log ──
+with tab_audit:
+    if os.path.exists(DECISIONS_FILE):
+        dec_df = pd.read_csv(DECISIONS_FILE)
+
+        dec_col = next((c for c in dec_df.columns if c.lower() in ("decision",)), None)
+        if dec_col is not None and len(dec_df):
+            counts = dec_df[dec_col].astype(str).str.lower().value_counts()
+            pills = "".join(
+                f'<span class="pill {cls}">{label}: <span class="num">{int(counts.get(key, 0))}</span></span>'
+                for key, (label, cls) in DECISION_VIEW.items()
+            )
+            render(f'<div class="tally">{pills}</div>')
+
+        st.dataframe(dec_df, width="stretch", hide_index=True, height=400)
+        st.download_button(
+            label="⬇️ Download Decision Log (CSV)",
+            data=dec_df.to_csv(index=False).encode("utf-8-sig"),
+            file_name="decisions_export.csv",
+            mime="text/csv",
+        )
+    else:
+        st.info("No decisions have been recorded yet. You can record a decision in the **3-Way Match & Decision** tab or ask the agent after explicit confirmation.")
+
+
+===== FILE: C:\Users\shilo\OneDrive\שולחן העבודה\Invoice_match\README.md =====
+# Invoice_match
+
+
+===== FILE: C:\Users\shilo\OneDrive\שולחן העבודה\Invoice_match\requirements.txt =====
+annotated-types==0.8.0
+anyio==4.16.0
+h11==0.16.0
+httpcore2==2.18.1
+httpx2==2.18.1
+idna==3.22
+jiter==0.19.0
+numpy==2.5.5
+openai==3.69.1
+pandas==3.1.2
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-dateutil==4.0.0
+python-dotenv==1.2.4
+sniffio==1.3.1
+truststore==0.10.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+streamlit==1.68.0
+
+
+===== FILE: C:\Users\shilo\OneDrive\שולחן העבודה\Invoice_match\test_models.py =====
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+PROVIDERS = {
+    "Google AI Studio": {
+        "api_key": os.getenv("GEMINI_API_KEY"),
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "skip_words": ["embedding", "imagen", "veo", "tts", "audio", "aqa"],
+    },
+    "Groq": {
+        "api_key": os.getenv("GROQ_API_KEY"),
+        "base_url": "https://api.groq.com/openai/v1",
+        "skip_words": ["whisper", "guard", "tts", "playai", "distil"],
+    },
+}
+
+dummy_tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "match_invoice",
+            "description": "בדיקת התאמה של חשבונית מול הזמנת רכש וקבלת טובין",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "inv_id": {"type": "string", "description": "מזהה החשבונית, למשל INV-1005"}
+                },
+                "required": ["inv_id"],
+            },
+        },
+    }
+]
+
+for name, cfg in PROVIDERS.items():
+    print(f"\n================ {name} ================")
+    try:
+        client = OpenAI(api_key=cfg["api_key"], base_url=cfg["base_url"])
+        all_models = [m.id for m in client.models.list().data]
+        candidates = [
+            m for m in all_models
+            if not any(w in m.lower() for w in cfg["skip_words"])
+        ]
+        print(f"מודלים זמינים במפתח ({len(candidates)}): {candidates[:6]}")
+
+        for model_id in candidates[:4]:
+            try:
+                res = client.chat.completions.create(
+                    model=model_id,
+                    messages=[{"role": "user", "content": "תבדוק בבקשה את חשבונית INV-1005"}],
+                    tools=dummy_tools,
+                    tool_choice="auto",
+                )
+                msg = res.choices[0].message
+                if msg.tool_calls:
+                    tc = msg.tool_calls[0]
+                    print(f"✅ הצלחה עם המודל: {model_id} -> הפעיל כלי: {tc.function.name} ({tc.function.arguments})")
+                    break
+                else:
+                    print(f"⚠️ {model_id} החזיר טקסט ללא כלי")
+            except Exception as e:
+                print(f"❌ {model_id} נכשל: {str(e)[:90]}")
+    except Exception as e:
+        print(f"שגיאה כללית בחיבור לספק: {e}")
+
+
