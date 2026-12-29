@@ -247,6 +247,11 @@ def render_results() -> str:
         f"Weights: regular questions {WEIGHTS['regular']}, edge cases {WEIGHTS['edge_case']}, "
         f"questions with no answer {WEIGHTS['unanswerable']}, calls per question {WEIGHTS['calls']}.</p>"
     )
+    if chosen["c"] == chosen["R"]:
+        verdict += (
+            f"<p>A perfect run does not mean the agent never fails: {chosen['c']} out of {chosen['R']} "
+            f"still fits a true pass rate as low as {percent(chosen['wilson_95'][0])}.</p>"
+        )
     date = data["updated_at"][:10]
     note = f'<p class="note">Measured {date} on the Groq API, {chosen["R"]} questions per model, same prompt and tools.</p>'
     return chart + verdict + table + note
