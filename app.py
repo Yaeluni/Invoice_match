@@ -99,10 +99,11 @@ section[data-testid="stSidebar"] h2 {
     font-weight: 700;
     padding: 0;
 }
-/* One block that starts level with the summary strip and fits a laptop window without scrolling */
-section[data-testid="stSidebar"] [data-testid="stSidebarContent"] { scrollbar-gutter: auto; }
-section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 3rem; margin-bottom: 0; }
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 7.9rem; padding-bottom: 0.25rem; }
+/* One block in the middle of the sidebar's height. In a window too short for it, the auto margins become 0,
+   so it starts at the top, below the collapse button, and scrolls */
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] { display: flex; flex-direction: column; scrollbar-gutter: auto; }
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { position: absolute; top: 0; left: 1.25rem; right: 1.25rem; height: 3rem; margin: 0; }
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { flex: none; margin: auto 0; padding-top: 3rem; padding-bottom: 3rem; }
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.55rem; }
 section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] { margin-bottom: 0; }
 section[data-testid="stSidebar"] hr { margin: 0.25rem 0; }
@@ -223,7 +224,6 @@ div[data-testid="stForm"] { background:var(--card); border:1px solid var(--line)
     .titlebar { grid-template-columns:1fr; }
     .titlebar > div:first-child { grid-column:1; }
     .titlebar .stamp { justify-self:center; }
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 11rem; }
 }
 @media (max-width: 900px) {
     .strip { grid-template-columns:1fr 1fr; }
@@ -231,7 +231,6 @@ div[data-testid="stForm"] { background:var(--card); border:1px solid var(--line)
     .trace { padding:1rem; }
     .node { min-width:84px; }
     .titlebar h1 { font-size:2rem !important; }
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 0; }
 }
 """
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
@@ -829,8 +828,7 @@ with tab_work:
         with chat_box:
             history = st.session_state["agent_messages"]
             if not history and not (clicked or typed):
-                st.info("Ask a question, pick an example, or select an invoice in the table. "
-                        "The agent recommends; a decision is saved only when you press a button.")
+                st.info("The agent only recommends. Nothing is saved until you press a decision button.")
             asking = bool(clicked or typed)
             for i, m in enumerate(history):
                 render_message(m, i, is_last=(i == len(history) - 1) and not asking)
