@@ -44,14 +44,14 @@ html, body, [class*="css"], .stApp, button, input, textarea, select {
     font-family: 'Inter', 'Segoe UI', Arial, sans-serif !important;
 }
 .stApp { background: var(--paper); color: var(--ink); }
-.main .block-container {
+[data-testid="stMainBlockContainer"] {
     direction: ltr;
     max-width: 1320px;
-    padding-top: 1.6rem;
-    padding-bottom: 3.5rem;
+    padding: 4.2rem 2.2rem 3.5rem;
 }
 .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp li { text-align: left; }
-header[data-testid="stHeader"] { background: transparent; }
+/* Opaque, so scrolled content passes under Streamlit's toolbar and not through it */
+header[data-testid="stHeader"] { background: var(--paper); }
 #MainMenu, footer { visibility: hidden; }
 
 .num, .mono-val { font-variant-numeric: tabular-nums; }
@@ -145,7 +145,7 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 
 /* ── Discrepancies ── */
 .sec-title { font-size:1.05rem; font-weight:700; margin:1.3rem 0 0.6rem 0; color:var(--ink); text-align:left; }
-.sec-title.first { margin-top:0.3rem; margin-bottom:0; }
+.sec-title.first { margin:0; }
 .disc-card { display:flex; gap:14px; align-items:flex-start; direction:ltr; background:var(--card); border:1px solid var(--line); border-inline-start:4px solid var(--bad); border-radius:var(--radius); padding:0.85rem 1.1rem; margin-bottom:0.6rem; text-align:left; }
 .disc-card .di { font-size:1.2rem; line-height:1.4; }
 .disc-card .dt { font-weight:700; font-size:0.98rem; }
@@ -268,9 +268,9 @@ RESULT_COLUMNS = {
 
 QUICK_PROMPTS = [
     ("Check a blocked invoice", "Check INV-1004 and recommend a decision."),
-    ("Blocked invoices from Delta", "Which invoices from supplier Delta are blocked, and why?"),
-    ("Approve a matched invoice", "Check INV-1001. If it is matched, prepare its approval."),
-    ("A question without an answer", "Why did the supplier of INV-1022 raise its price?"),
+    ("Blocked Delta invoices", "Which invoices from supplier Delta are blocked, and why?"),
+    ("Approve an invoice", "Check INV-1001. If it is matched, prepare its approval."),
+    ("Unanswerable question", "Why did the supplier of INV-1022 raise its price?"),
 ]
 
 
@@ -510,9 +510,9 @@ def decision_buttons(inv_id: str, status: str, key: str, suggested: str | None =
     reason_key = f"{key}_reason"
     st.text_input("Reason", value=reason, key=reason_key, placeholder="Why this decision?")
     labels = {
-        "approve": "✅ Approve" if status == "matched" else "✅ Approve anyway",
-        "hold": "⏸️ Hold",
-        "reject": "❌ Reject",
+        "approve": "Approve" if status == "matched" else "Approve anyway",
+        "hold": "Hold",
+        "reject": "Reject",
     }
     for col, (decision, label) in zip(st.columns([1.6, 1, 1]), labels.items()):
         col.button(
@@ -658,6 +658,9 @@ def render_message(msg: dict, idx: int, is_last: bool) -> None:
 # ─────────────────────────────────────────────────────────────
 st.session_state.setdefault("agent_messages", [])
 
+# Exports Streamlit Secrets as environment variables, also when they were saved after the app started.
+st.secrets.load_if_toml_exists()
+
 if "flash" in st.session_state:
     flash_text, flash_icon = st.session_state.pop("flash")
     st.toast(flash_text, icon=flash_icon)
@@ -731,9 +734,9 @@ with tab_work:
             df = pd.DataFrame({
                 "Invoice": [x["inv_id"] for x in invoices],
                 "Status": [x["status"].capitalize() for x in invoices],
-                "Supplier": [x["supplier"] for x in invoices],
-                "Total": [x["total_amount"] for x in invoices],
                 "Reason": [short_reasons(x["discrepancies"]) for x in invoices],
+                "Total": [x["total_amount"] for x in invoices],
+                "Supplier": [x["supplier"] for x in invoices],
                 "Decision": [DECISION_VIEW[last_decision[x["inv_id"]]][0] if x["inv_id"] in last_decision
                              else "Waiting" for x in invoices],
                 "Date": [x["inv_date"] for x in invoices],
@@ -753,7 +756,7 @@ with tab_work:
 
     # ── Agent chat ──
     with col_chat:
-        head, reset = st.columns([2.4, 1], vertical_alignment="bottom")
+        head, reset = st.columns([2.4, 1], vertical_alignment="center")
         head.markdown('<div class="sec-title first">Ask the agent</div>', unsafe_allow_html=True)
         reset.button("New Chat", width="stretch", key="ag_new_chat", on_click=new_chat)
 

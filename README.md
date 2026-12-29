@@ -2,6 +2,8 @@
 
 An AI agent that helps an accounts payable clerk decide whether a supplier invoice can be paid. It compares three documents, the purchase order, the goods receipt and the invoice (a *3-way match*), explains every discrepancy with the numbers from the documents, and recommends a decision. Nothing is recorded until the clerk presses a button.
 
+**[Open the live demo](https://invoice-match.streamlit.app/)**. It runs on a free tier, so it sleeps when nobody uses it and the first load can take a while.
+
 ![The app: invoices on the left, the agent on the right, and the three documents below](docs/app-screenshot.png)
 
 Final project for the *Vibe Coding* course, project 1: matching invoices to purchase orders.
