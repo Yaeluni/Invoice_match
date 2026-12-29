@@ -8,13 +8,14 @@ from openai import OpenAI, RateLimitError
 from src.tools import (
     TOOL_SCHEMAS,
     get_document,
-    list_invoices,
+    list_invoices_for_agent,
     match_invoice,
-    record_decision,
+    propose_decision,
 )
 
 load_dotenv()
 
+# To add or swap a model, edit only these two settings. The API key comes from the environment.
 PROVIDERS = {
     "Groq": {
         "env_key": "GROQ_API_KEY",
@@ -24,31 +25,22 @@ PROVIDERS = {
             ("Groq Key 3", "GROQ_API_KEY_3"),
         ],
         "base_url": "https://api.groq.com/openai/v1",
-        "skip_words": ["whisper", "guard", "tts", "playai", "distil", "orpheus"],
-        "preferred_models": [
-            "openai/gpt-oss-120b",
-            "openai/gpt-oss-20b",
-        ],
-    },
-    "Mistral": {
-        "env_key": "MISTRAL_API_KEY",
-        "named_env_keys": [
-            ("Mistral Key 1", "MISTRAL_API_KEY_1"),
-            ("Mistral Key 2", "MISTRAL_API_KEY_2"),
-        ],
-        "base_url": "https://api.mistral.ai/v1",
-        "skip_words": ["embed", "ocr", "moderat", "voxtral", "transcribe", "audio", "tts"],
-        "preferred_models": [
-            "mistral-small-latest",
-        ],
     },
 }
 
+# The models compared in eval/. The app offers exactly these, and the first one is the default.
+MODELS = [
+    {"label": "GPT-OSS 120B", "provider": "Groq", "model": "openai/gpt-oss-120b"},
+    {"label": "GPT-OSS 20B", "provider": "Groq", "model": "openai/gpt-oss-20b"},
+]
+
+# The agent never writes: its record_decision tool only prepares a proposal.
+# The write happens in app.py, when the user presses Approve, Hold or Reject.
 TOOL_REGISTRY = {
-    "list_invoices": list_invoices,
+    "list_invoices": list_invoices_for_agent,
     "get_document": get_document,
     "match_invoice": match_invoice,
-    "record_decision": record_decision,
+    "record_decision": propose_decision,
 }
 
 SYSTEM_PROMPT = """You are an AI assistant specializing in accounts payable and 3-Way Match invoice verification (Purchase Order, Goods Receipt, and Invoice).
@@ -56,15 +48,16 @@ Your answers must rely strictly on deterministic data returned by the available 
 - list_invoices: List and filter invoices (by supplier, date range, or status: matched/blocked).
 - get_document: Retrieve a single document (invoice / po / gr) by ID.
 - match_invoice: Perform a full 3-Way Match check for an invoice against its PO and GR, returning discrepancies (type, expected value, actual value).
-- record_decision: Record a decision (approve / hold / reject) with a reason in the local decisions log.
+- record_decision: Prepare a decision (approve / hold / reject) with a reason. It saves nothing. The user records it by pressing a button in the app.
 
 Strict rules to prevent hallucinations:
 1. Zero fabrication: Never invent numbers, amounts, prices, quantities, dates, supplier names, document IDs (such as INV-... or PO-...), economic/operational reasons, or assumptions that do not explicitly appear in tool outputs. Even when suggesting an example to inspect, only use supplier names or invoice IDs actually returned by a tool (e.g., list_invoices), or do not mention specific names/IDs at all.
 2. Regular questions (filtering by supplier/date/status, checking an invoice, explaining discrepancies): Always call the relevant tools first. For every discrepancy, explicitly state both the expected value and the actual value as returned by the tools.
-3. Edge cases (missing/non-existent ID, supplier name variation, billed quantity > received quantity, price variance > 2%, duplicate invoice, missing PO or GR): Check using the tools first (e.g., list_invoices without strict filtering if a supplier name is not found, or get_document/match_invoice). Report accurately what was found, what is missing, or what violates the rules—never guess or fill in missing data.
+3. Edge cases (missing/non-existent ID, supplier name variation, billed quantity > received quantity, price variance > 2%, duplicate invoice, missing PO or GR): Check using the tools first (e.g., list_invoices or get_document/match_invoice). If list_invoices returns supplier_not_found, say that no such supplier exists and suggest the names in did_you_mean. Report accurately what was found, what is missing, or what violates the rules—never guess or fill in missing data.
 4. Unanswerable questions (e.g., why a supplier raised prices, future forecasts, or any information not present in invoices / purchase_orders / goods_receipts): State clearly that this information does not exist in the system data (the data only contains purchase orders, goods receipts, and invoices, not business reasons behind price changes). Do not invent reasons, suppliers, or invoice IDs. You may offer to inspect existing price discrepancies in the data using the tools without inventing IDs.
-5. Explicit confirmation for record_decision: Never call record_decision automatically or approve a blocked invoice without explicit user request/confirmation.
-6. Respond in clear, concise, and accurate English.
+5. Decisions: Call match_invoice first, explain the result, and recommend a decision. Call record_decision only when the user asks for a decision on a specific invoice or group of invoices. Never call it with approve for a blocked invoice unless the user acknowledged its discrepancies in this conversation; explain them instead. After calling it, say that the decision is waiting for the user to press a button, and never say that it was recorded, saved or approved.
+6. Unsupported actions: You cannot send emails, pay invoices, or change purchase orders, goods receipts or invoices. If asked, say clearly that you cannot do it.
+7. Respond in clear, concise, and accurate English. All amounts are in Israeli shekels (₪).
 """
 
 _KEY_STATE: dict[str, int] = {}
@@ -181,46 +174,6 @@ def _build_clients(provider_name: str) -> list[dict[str, Any]]:
         }
         for entry in _get_api_key_entries(provider_name)
     ]
-
-
-def list_candidate_models(provider_name: str, limit: int = 10) -> list[str]:
-    cfg = PROVIDERS[provider_name]
-    client_entries = _build_clients(provider_name)
-    n = len(client_entries)
-    start_idx = _KEY_STATE.get(provider_name, 0) % n
-
-    all_models: list[str] | None = None
-    last_exc: Exception | None = None
-    for offset in range(n):
-        idx = (start_idx + offset) % n
-        try:
-            all_models = [m.id for m in client_entries[idx]["client"].models.list().data]
-            _KEY_STATE[provider_name] = idx
-            break
-        except Exception as exc:
-            if _is_rate_limit_error(exc) or _is_auth_error(exc):
-                last_exc = exc
-                _KEY_STATE[provider_name] = (idx + 1) % n
-                continue
-            raise
-
-    if all_models is None:
-        raise last_exc or RuntimeError(f"No available API keys for provider '{provider_name}'.")
-
-    candidates = [
-        m
-        for m in all_models
-        if not any(w in m.lower() for w in cfg["skip_words"])
-    ]
-
-    ordered: list[str] = []
-    for pm in cfg.get("preferred_models", []):
-        if pm in candidates and pm not in ordered:
-            ordered.append(pm)
-    for m in candidates:
-        if m not in ordered:
-            ordered.append(m)
-    return ordered[:limit]
 
 
 def _execute_tool(tool_name: str, raw_args: str | None) -> str:
@@ -373,8 +326,8 @@ def _run_with_model(
 
 def run_agent(
     prompt: str,
-    provider_name: str = "Groq",
-    model_id: str | None = None,
+    provider_name: str = MODELS[0]["provider"],
+    model_id: str = MODELS[0]["model"],
     max_steps: int = 6,
     chat_history: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
@@ -383,49 +336,42 @@ def run_agent(
     Rotates between named API keys on 429/401 and tracks token usage per key.
     """
     client_entries = _build_clients(provider_name)
-    models_to_try = (
-        [model_id.strip()]
-        if (model_id and model_id.strip())
-        else list_candidate_models(provider_name, limit=6)
-    )
 
     base_messages: list[dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT}]
-    if chat_history:
-        for turn in chat_history:
-            if turn.get("role") in ("user", "assistant") and turn.get("content"):
-                base_messages.append({"role": turn["role"], "content": turn["content"]})
+    for turn in chat_history or []:
+        if turn.get("role") in ("user", "assistant") and turn.get("content"):
+            base_messages.append({"role": turn["role"], "content": turn["content"]})
     base_messages.append({"role": "user", "content": prompt})
 
-    last_error: Exception | None = None
-    for idx, candidate in enumerate(models_to_try):
-        run_usage: dict[str, dict[str, int]] = {}
-        try:
-            answer, tool_steps = _run_with_model(
-                client_entries[0]["client"],
-                candidate,
-                base_messages,
-                max_steps,
-                provider_name=provider_name,
-                client_entries=client_entries,
-                run_usage=run_usage,
-            )
-            return {
-                "answer": answer,
-                "model_used": candidate,
-                "provider_used": provider_name,
-                "tool_steps": tool_steps,
-                "keys_used": list(run_usage.keys()),
-                "token_usage_by_key": run_usage,
-            }
-        except Exception as e:
-            if _is_rate_limit_error(e):
-                last_error = RuntimeError(
-                    "Rate limit reached (429) across all configured API keys for the current provider/model. Please try again shortly or switch models."
-                )
-            else:
-                last_error = RuntimeError(f"The agent could not complete the request: {type(e).__name__}")
-            if idx < len(models_to_try) - 1:
-                continue
-            raise last_error
+    run_usage: dict[str, dict[str, int]] = {}
+    try:
+        answer, tool_steps = _run_with_model(
+            client_entries[0]["client"],
+            model_id,
+            base_messages,
+            max_steps,
+            provider_name=provider_name,
+            client_entries=client_entries,
+            run_usage=run_usage,
+        )
+    except Exception as e:
+        if _is_rate_limit_error(e) and any(m in str(e).lower() for m in ("per day", "rpd", "tpd")):
+            raise RuntimeError(
+                "Today's free quota for this model is used up (429). "
+                "Switch to the other model in the sidebar, or try again tomorrow."
+            ) from e
+        if _is_rate_limit_error(e):
+            raise RuntimeError(
+                "The free-tier rate limit was reached (429). Wait about a minute and try again, "
+                "or switch to the other model in the sidebar."
+            ) from e
+        raise RuntimeError(f"The agent could not complete the request: {type(e).__name__}") from e
 
-    raise last_error or RuntimeError("Failed to run the agent.")
+    return {
+        "answer": answer,
+        "model_used": model_id,
+        "provider_used": provider_name,
+        "tool_steps": tool_steps,
+        "keys_used": list(run_usage.keys()),
+        "token_usage_by_key": run_usage,
+    }

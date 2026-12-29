@@ -1,4 +1,5 @@
 import csv
+import difflib
 import json
 import os
 from datetime import datetime
@@ -8,6 +9,8 @@ PO_FILE = os.path.join(DATA_DIR, "purchase_orders.csv")
 GR_FILE = os.path.join(DATA_DIR, "goods_receipts.csv")
 INV_FILE = os.path.join(DATA_DIR, "invoices.csv")
 DECISIONS_FILE = os.path.join(DATA_DIR, "decisions.csv")
+DECISIONS = ("approve", "hold", "reject")
+AGENT_LIST_LIMIT = 30
 
 
 def _read_csv(filepath: str) -> list[dict]:
@@ -18,7 +21,8 @@ def _read_csv(filepath: str) -> list[dict]:
 
 
 def _to_json(data: dict) -> str:
-    return json.dumps(data, ensure_ascii=False, indent=2)
+    # Compact output: every character a tool returns is paid for in model tokens.
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
 def _evaluate_invoice_internal(
@@ -120,6 +124,20 @@ def _evaluate_invoice_internal(
     }
 
 
+def _supplier_hint(query: str, suppliers: set[str]) -> dict | None:
+    """Explains an unknown supplier name and suggests the closest existing names."""
+    needle = query.strip().lower()
+    if any(needle in name.lower() for name in suppliers):
+        return None
+    by_lower = {name.lower(): name for name in suppliers}
+    close = difflib.get_close_matches(needle, list(by_lower), n=3, cutoff=0.6)
+    return {
+        "query": query.strip(),
+        "message": "No supplier with this name exists in the system.",
+        "did_you_mean": [by_lower[name] for name in close],
+    }
+
+
 def list_invoices(
     supplier: str | None = None,
     from_date: str | None = None,
@@ -166,11 +184,36 @@ def list_invoices(
                 "inv_date": inv["inv_date"],
                 "status": eval_res["status"],
                 "discrepancies_count": len(eval_res["discrepancies"]),
+                "discrepancies": [d["type"] for d in eval_res["discrepancies"]],
             })
 
-        return _to_json({"count": len(results), "invoices": results})
+        payload = {"count": len(results), "invoices": results}
+        if supplier:
+            hint = _supplier_hint(supplier, {inv["supplier"].strip() for inv in invoices})
+            if hint:
+                payload["supplier_not_found"] = hint
+        return _to_json(payload)
     except Exception as e:
         return _to_json({"error": str(e)})
+
+
+def list_invoices_for_agent(**filters) -> str:
+    """
+    Agent-facing list_invoices: same filters and full count, but short rows and at most
+    AGENT_LIST_LIMIT of them, so one call stays under the free tier's tokens-per-minute limit.
+    """
+    data = json.loads(list_invoices(**filters))
+    if "error" in data:
+        return _to_json(data)
+    fields = ("inv_id", "supplier", "item", "total_amount", "inv_date", "status", "discrepancies")
+    rows = [{k: inv[k] for k in fields} for inv in data["invoices"][:AGENT_LIST_LIMIT]]
+    if data["count"] > len(rows):
+        data["note"] = (
+            f"Showing {len(rows)} of {data['count']}. count is the full total. "
+            "Filter by supplier, date or status to see the rest."
+        )
+    data["invoices"] = rows
+    return _to_json(data)
 
 
 def get_document(doc_type: str, doc_id: str) -> str:
@@ -218,14 +261,66 @@ def match_invoice(inv_id: str) -> str:
         return _to_json({"error": str(e)})
 
 
+def propose_decision(inv_id: str, decision: str, reason: str = "") -> str:
+    """
+    Agent-facing side of record_decision. Validates the decision and returns it as a
+    proposal WITHOUT writing anything. Only a button press in the app calls record_decision.
+    """
+    try:
+        ids = list(dict.fromkeys(p.strip().upper() for p in (inv_id or "").split(",") if p.strip()))
+        if not ids or not decision:
+            return _to_json({"error": "Both inv_id and decision are required."})
+
+        dec_clean = decision.strip().lower()
+        if dec_clean not in DECISIONS:
+            return _to_json({"error": f"Invalid decision: '{decision}'. Allowed values: approve, hold, reject."})
+
+        invoices = _read_csv(INV_FILE)
+        pos = _read_csv(PO_FILE)
+        grs = _read_csv(GR_FILE)
+
+        proposals, skipped = [], []
+        for one_id in ids:
+            try:
+                res = _evaluate_invoice_internal(one_id, invoices, pos, grs)
+            except ValueError as e:
+                skipped.append({"inv_id": one_id, "why": str(e)})
+                continue
+            # A blocked invoice can only be approved one at a time, never inside a bulk request.
+            if dec_clean == "approve" and res["status"] == "blocked" and len(ids) > 1:
+                skipped.append({"inv_id": res["inv_id"], "why": "Blocked invoice: review it individually."})
+                continue
+            proposals.append({
+                "inv_id": res["inv_id"],
+                "supplier": res["supplier"],
+                "total_amount": res["total_amount"],
+                "invoice_status": res["status"],
+                "discrepancies": [d["type"] for d in res["discrepancies"]],
+                "decision": dec_clean,
+                "reason": (reason or "").strip(),
+            })
+
+        if not proposals:
+            return _to_json({"error": "No decision was proposed.", "skipped": skipped})
+        return _to_json({
+            "status": "pending_confirmation",
+            "recorded": False,
+            "message": "Nothing was saved. The user must press a decision button in the app to record it.",
+            "proposals": proposals,
+            "skipped": skipped,
+        })
+    except Exception as e:
+        return _to_json({"error": str(e)})
+
+
 def record_decision(inv_id: str, decision: str, reason: str) -> str:
-    """Logs a user/agent decision (approve / hold / reject) to data/decisions.csv."""
+    """Writes a decision to data/decisions.csv. Called only by the decision buttons in app.py."""
     try:
         if not inv_id or not decision:
             return _to_json({"error": "Both inv_id and decision are required."})
 
         dec_clean = decision.strip().lower()
-        if dec_clean not in ("approve", "hold", "reject"):
+        if dec_clean not in DECISIONS:
             return _to_json({"error": f"Invalid decision: '{decision}'. Allowed values: approve, hold, reject."})
 
         invoices = _read_csv(INV_FILE)
@@ -276,7 +371,7 @@ TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "list_invoices",
-            "description": "List and filter invoices by supplier name (partial match), date range, or match status (matched / blocked).",
+            "description": "List and filter invoices by supplier name (partial match), date range, or match status (matched / blocked). Each invoice includes its discrepancy types. If the supplier name is unknown, returns the closest existing names.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -321,12 +416,12 @@ TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "record_decision",
-            "description": "Record a decision (approve, hold, reject) and reason for an invoice in the decisions log.",
+            "description": "Prepare a decision (approve, hold, reject) with a reason for the user to confirm. Saves nothing: the decision is recorded only after the user presses a button in the app.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "inv_id": {"type": "string", "description": "Invoice ID"},
-                    "decision": {"type": "string", "enum": ["approve", "hold", "reject"], "description": "Decision to record"},
+                    "inv_id": {"type": "string", "description": "Invoice ID, or several IDs separated by commas when the same decision applies to all of them"},
+                    "decision": {"type": "string", "enum": ["approve", "hold", "reject"], "description": "Decision to propose"},
                     "reason": {"type": "string", "description": "Justification for the decision"},
                 },
                 "required": ["inv_id", "decision", "reason"],
