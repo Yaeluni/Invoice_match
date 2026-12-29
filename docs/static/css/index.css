@@ -48,8 +48,6 @@ code { font-family: var(--mono); font-size: 0.9em; color: inherit; background: n
 .publication-links .button:hover { background: var(--ink); color: #fff; }
 .publication-links .is-primary-link { background: var(--ink); color: #fff; }
 .publication-links .is-primary-link:hover { background: var(--accent); border-color: var(--accent); }
-.publication-links .is-pending { background: #fff; color: var(--ink-3); border: 1px dashed var(--ink-3); cursor: default; }
-.publication-links .is-pending:hover { background: #fff; color: var(--ink-3); border-color: var(--ink-3); }
 .demo-note { font-size: 0.92rem; color: var(--ink-3); max-width: 52ch; margin: 0 auto; }
 
 /* Three-document comparison */
