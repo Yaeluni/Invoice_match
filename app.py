@@ -5,7 +5,7 @@ import os
 import pandas as pd
 import streamlit as st
 
-from src.agent import PROVIDERS, list_candidate_models, run_agent
+from src.agent import MODELS, run_agent
 from src.tools import (
     DECISIONS_FILE,
     list_invoices,
@@ -145,6 +145,7 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 
 /* ── Discrepancies ── */
 .sec-title { font-size:1.05rem; font-weight:700; margin:1.3rem 0 0.6rem 0; color:var(--ink); text-align:left; }
+.sec-title.first { margin-top:0.3rem; margin-bottom:0; }
 .disc-card { display:flex; gap:14px; align-items:flex-start; direction:ltr; background:var(--card); border:1px solid var(--line); border-inline-start:4px solid var(--bad); border-radius:var(--radius); padding:0.85rem 1.1rem; margin-bottom:0.6rem; text-align:left; }
 .disc-card .di { font-size:1.2rem; line-height:1.4; }
 .disc-card .dt { font-weight:700; font-size:0.98rem; }
@@ -241,6 +242,37 @@ DECISION_VIEW = {
 
 PRICE_FIELDS = {"unit_price"}
 
+SHORT_REASONS = {
+    "missing_po": "No PO",
+    "missing_gr": "No goods receipt",
+    "duplicate_invoice": "Duplicate",
+    "qty_exceeded": "Quantity",
+    "price_exceeded": "Price",
+}
+
+STATUS_STYLE = {
+    "Matched": "background-color:#e6f4ee; color:#0b7a55; font-weight:600",
+    "Blocked": "background-color:#fbece9; color:#c2321f; font-weight:600",
+}
+
+RESULT_COLUMNS = {
+    "inv_id": "Invoice",
+    "supplier": "Supplier",
+    "total_amount": st.column_config.NumberColumn("Total", format="₪%.2f"),
+    "inv_date": "Date",
+    "status": "Status",
+    "invoice_status": "Status",
+    "discrepancies": "Reason",
+    "decision": "Decision",
+}
+
+QUICK_PROMPTS = [
+    ("Check a blocked invoice", "Check INV-1004 and recommend a decision."),
+    ("Blocked invoices from Delta", "Which invoices from supplier Delta are blocked, and why?"),
+    ("Approve a matched invoice", "Check INV-1001. If it is matched, prepare its approval."),
+    ("A question without an answer", "Why did the supplier of INV-1022 raise its price?"),
+]
+
 
 # ─────────────────────────────────────────────────────────────
 #  Helpers
@@ -251,6 +283,10 @@ def esc(v) -> str:
 
 def render(markup: str) -> None:
     st.markdown("".join(line.strip() for line in markup.splitlines()), unsafe_allow_html=True)
+
+
+def short_reasons(types: list[str]) -> str:
+    return ", ".join(SHORT_REASONS.get(t, t) for t in types)
 
 
 def fmt_value(key: str, v) -> str:
@@ -426,71 +462,217 @@ def reset_filters() -> None:
     st.session_state["f_to"] = ""
 
 
-def _default_provider() -> str:
-    if os.getenv("GROQ_API_KEY"):
-        return "Groq"
-    for p_name, cfg in PROVIDERS.items():
-        if os.getenv(cfg["env_key"]):
-            return p_name
-    return "Groq"
+def load_decisions() -> pd.DataFrame | None:
+    return pd.read_csv(DECISIONS_FILE) if os.path.exists(DECISIONS_FILE) else None
 
 
-def _handle_agent_prompt(prompt_text: str, provider_name: str, selected_model: str | None) -> None:
-    cleaned = (prompt_text or "").strip()
-    if not cleaned:
+def new_chat() -> None:
+    st.session_state["agent_messages"] = []
+    st.session_state["ag_input"] = ""
+
+
+def on_row_select() -> None:
+    """Selecting a table row fills the question and shows that invoice's documents."""
+    rows = st.session_state["inv_table"]["selection"]["rows"]
+    ids = st.session_state.get("table_ids", [])
+    if rows and rows[0] < len(ids):
+        st.session_state["focus_inv"] = ids[rows[0]]
+        st.session_state["ag_input"] = f"Check {ids[rows[0]]} and recommend a decision."
+
+
+# ─────────────────────────────────────────────────────────────
+#  Decisions: the only place in the app that writes
+# ─────────────────────────────────────────────────────────────
+def save_decisions(items: list[dict], reason_key: str | None = None) -> None:
+    """Button callback. Records each decision and leaves a note in the chat."""
+    saved = []
+    for item in items:
+        reason = st.session_state.get(reason_key, "") if reason_key else item.get("reason", "")
+        if item["decision"] == "approve" and item["invoice_status"] == "blocked" and not reason.strip():
+            st.session_state["flash"] = ("Write a reason before approving a blocked invoice.", "⚠️")
+            return
+        out = json.loads(record_decision(item["inv_id"], item["decision"], reason))
+        if not out.get("success"):
+            st.session_state["flash"] = (out.get("error", "The decision was not saved."), "⚠️")
+            return
+        saved.append(f"{item['inv_id']}: {DECISION_VIEW[item['decision']][0]}")
+
+    note = "Decision recorded by the user. " + ", ".join(saved)
+    st.session_state["flash"] = (note, "✅")
+    if st.session_state.get("agent_messages"):
+        st.session_state["agent_messages"].append({"role": "assistant", "content": note, "is_note": True})
+
+
+def decision_buttons(inv_id: str, status: str, key: str, suggested: str | None = None,
+                     reason: str = "") -> None:
+    """Approve / Hold / Reject for one invoice. Pressing a button calls record_decision."""
+    main = suggested or ("approve" if status == "matched" else "hold")
+    reason_key = f"{key}_reason"
+    st.text_input("Reason", value=reason, key=reason_key, placeholder="Why this decision?")
+    labels = {
+        "approve": "✅ Approve" if status == "matched" else "✅ Approve anyway",
+        "hold": "⏸️ Hold",
+        "reject": "❌ Reject",
+    }
+    for col, (decision, label) in zip(st.columns([1.6, 1, 1]), labels.items()):
+        col.button(
+            label,
+            key=f"{key}_{decision}",
+            type="primary" if decision == main else "secondary",
+            width="stretch",
+            on_click=save_decisions,
+            args=([{"inv_id": inv_id, "decision": decision, "invoice_status": status}], reason_key),
+        )
+
+
+def render_chat_decision(msg: dict, key: str) -> None:
+    """Shows the decision buttons under the agent's recommendation."""
+    proposals = {}
+    for step in msg.get("tool_steps", []):
+        if step["tool"] == "record_decision":
+            for p in json.loads(step["output"]).get("proposals", []):
+                proposals[p["inv_id"]] = p
+
+    if len(proposals) > 1:
+        items = list(proposals.values())
+        st.markdown(f"**{len(items)} decisions are waiting for your confirmation**")
+        st.dataframe(
+            pd.DataFrame(items)[["inv_id", "decision", "invoice_status", "total_amount", "supplier"]],
+            hide_index=True, width="stretch", column_config=RESULT_COLUMNS, key=f"{key}_bulk",
+        )
+        ok, cancel = st.columns(2)
+        ok.button(f"✅ Confirm all {len(items)}", key=f"{key}_all", type="primary", width="stretch",
+                  on_click=save_decisions, args=(items,))
+        cancel.button("Dismiss", key=f"{key}_none", width="stretch",
+                      on_click=msg.update, kwargs={"dismissed": True})
         return
 
-    st.session_state.setdefault("agent_messages", [])
-    history_for_model = [
-        {"role": m["role"], "content": m["content"]}
-        for m in st.session_state["agent_messages"]
-        if m.get("role") in ("user", "assistant") and m.get("content")
-    ]
+    if proposals:
+        p = next(iter(proposals.values()))
+        st.markdown(f"**Waiting for your confirmation: {p['decision']} {p['inv_id']}**")
+        decision_buttons(p["inv_id"], p["invoice_status"], key, p["decision"], p["reason"])
+        return
 
-    st.session_state["agent_messages"].append({"role": "user", "content": cleaned})
+    checked = checked_invoices(msg.get("tool_steps", []))
+    if len(checked) == 1:
+        inv_id, status = next(iter(checked.items()))
+        st.markdown(f"**Your decision on {inv_id}**")
+        decision_buttons(inv_id, status, key)
 
-    with st.spinner("The agent is querying data and running tools..."):
+
+def checked_invoices(steps: list[dict]) -> dict[str, str]:
+    """Invoices the agent ran match_invoice on, with their status."""
+    out = {}
+    for step in steps:
+        if step["tool"] == "match_invoice":
+            res = json.loads(step["output"])
+            if "error" not in res:
+                out[res["inv_id"]] = res["status"]
+    return out
+
+
+# ─────────────────────────────────────────────────────────────
+#  Chat
+# ─────────────────────────────────────────────────────────────
+def ask_agent(prompt_text: str, model: dict) -> None:
+    prompt_text = prompt_text.strip()
+    if not prompt_text:
+        return
+    messages = st.session_state["agent_messages"]
+    history = [{"role": m["role"], "content": m["content"]} for m in messages if not m.get("is_error")]
+    messages.append({"role": "user", "content": prompt_text})
+
+    with st.chat_message("user"):
+        st.markdown(prompt_text)
+    with st.spinner("The agent is checking the documents..."):
         try:
             result = run_agent(
-                prompt=cleaned,
-                provider_name=provider_name,
-                model_id=selected_model,
-                chat_history=history_for_model,
+                prompt=prompt_text,
+                provider_name=model["provider"],
+                model_id=model["model"],
+                chat_history=history[-8:],
             )
-            st.session_state["agent_messages"].append(
-                {
-                    "role": "assistant",
-                    "content": result["answer"],
-                    "model_used": result.get("model_used"),
-                    "provider_used": result.get("provider_used"),
-                    "tool_steps": result.get("tool_steps", []),
-                }
-            )
-            if any(step.get("tool") == "record_decision" for step in result.get("tool_steps", [])):
-                st.session_state["flash"] = "Decision recorded in the audit log."
         except Exception as e:
-            st.session_state["agent_messages"].append(
-                {
-                    "role": "assistant",
-                    "content": str(e),
-                    "model_used": selected_model or "auto",
-                    "provider_used": provider_name,
-                    "tool_steps": [],
-                }
+            messages.append({"role": "assistant", "content": f"⚠️ {e}", "is_error": True})
+            return
+
+    messages.append({
+        "role": "assistant",
+        "content": result["answer"],
+        "model_label": model["label"],
+        "tool_steps": result["tool_steps"],
+    })
+    checked = checked_invoices(result["tool_steps"])
+    if len(checked) == 1:
+        st.session_state["focus_inv"] = next(iter(checked))
+
+
+def render_answer_table(steps: list[dict], key: str) -> None:
+    """When the agent listed invoices, show the full result as a table and not only as text."""
+    calls = [s for s in steps if s["tool"] == "list_invoices"]
+    if not calls:
+        return
+    try:
+        data = json.loads(list_invoices(**json.loads(calls[-1]["arguments"] or "{}")))
+    except (TypeError, ValueError):
+        return
+    if data.get("invoices"):
+        df = pd.DataFrame(data["invoices"])
+        df["discrepancies"] = df["discrepancies"].map(short_reasons)
+        st.dataframe(
+            df[["inv_id", "status", "discrepancies", "total_amount", "supplier", "inv_date"]],
+            hide_index=True, width="stretch", height=min(38 + 35 * len(df), 248),
+            column_config=RESULT_COLUMNS, key=f"{key}_table",
+        )
+
+
+def render_message(msg: dict, idx: int, is_last: bool) -> None:
+    with st.chat_message(msg["role"]):
+        steps = msg.get("tool_steps") or []
+        if msg.get("model_label"):
+            tools_used = ", ".join(dict.fromkeys(s["tool"] for s in steps)) or "none"
+            render(
+                f"""
+                <div class="agent-meta">
+                    <span class="agent-chip">Model: {esc(msg['model_label'])}</span>
+                    <span class="agent-chip">Tools: {esc(tools_used)}</span>
+                </div>
+                """
             )
+        st.markdown(msg["content"].replace("$", r"\$"))  # keep "$" from starting a formula
+        render_answer_table(steps, f"msg{idx}")
+        if steps:
+            with st.expander(f"Agent steps ({len(steps)})"):
+                for n, s in enumerate(steps, 1):
+                    st.markdown(f"**{n}. `{s['tool']}`** called with")
+                    st.code(s.get("arguments") or "{}", language="json")
+                    st.markdown("returned")
+                    st.code(json.dumps(json.loads(s["output"]), ensure_ascii=False, indent=2),
+                            language="json", height=220)
+        if is_last and not msg.get("dismissed"):
+            render_chat_decision(msg, f"msg{idx}")
 
 
 # ─────────────────────────────────────────────────────────────
 #  Page
 # ─────────────────────────────────────────────────────────────
+st.session_state.setdefault("agent_messages", [])
+
 if "flash" in st.session_state:
-    st.toast(st.session_state.pop("flash"), icon="✅")
+    flash_text, flash_icon = st.session_state.pop("flash")
+    st.toast(flash_text, icon=flash_icon)
 
 render_title()
 
 with st.sidebar:
-    st.markdown("## Filters & Search")
-    st.markdown('<div class="side-note">Filters apply across all tabs</div>', unsafe_allow_html=True)
+    st.markdown("## Agent Model")
+    model = st.selectbox(
+        "Model", options=MODELS, format_func=lambda m: f"{m['label']} · {m['provider']}",
+        key="ag_model", label_visibility="collapsed",
+        help="Both models were compared on the same 30 questions. See eval/results.json.",
+    )
+    st.divider()
+    st.markdown("## Filters")
     status_choice = st.selectbox(
         "Match Status",
         options=["all", "matched", "blocked"],
@@ -507,285 +689,135 @@ with st.sidebar:
         from_d = st.text_input("From Date", key="f_from", placeholder="YYYY-MM-DD")
     with col_d2:
         to_d = st.text_input("To Date", key="f_to", placeholder="YYYY-MM-DD")
-
     st.button("Reset Filters", width="stretch", on_click=reset_filters)
 
-    st.divider()
-    st.markdown("## AI Agent Settings")
-    default_prov = _default_provider()
-    provider_options = list(PROVIDERS.keys())
-    prov_idx = provider_options.index(default_prov) if default_prov in provider_options else 0
-    agent_provider = st.selectbox("Provider", options=provider_options, index=prov_idx, key="ag_provider")
-
-    model_choice_mode = st.selectbox(
-        "Model Selection",
-        options=["auto", "custom"],
-        format_func=lambda m: "Auto (with fallback)" if m == "auto" else "Select model manually",
-        key="ag_model_mode",
-    )
-    chosen_manual_model: str | None = None
-    if model_choice_mode == "custom":
-        try:
-            avail_models = list_candidate_models(agent_provider, limit=12)
-            if avail_models:
-                chosen_manual_model = st.selectbox("Model", options=avail_models, key="ag_manual_model")
-        except Exception:
-            st.caption("Unable to load the model list right now.")
-
-raw_list = list_invoices(
+list_data = json.loads(list_invoices(
     supplier=supplier_q.strip() or None,
     from_date=from_d.strip() or None,
     to_date=to_d.strip() or None,
     status=None if status_choice == "all" else status_choice,
-)
-list_data = json.loads(raw_list)
-
+))
 if "error" in list_data:
     st.error(f"Error loading invoices: {list_data['error']}")
     st.stop()
 
 invoices = list_data["invoices"]
+decisions = load_decisions()
+last_decision = {} if decisions is None else dict(zip(decisions["inv_id"], decisions["decision"]))
 
 total_inv = len(invoices)
 matched_inv = sum(1 for x in invoices if x["status"] == "matched")
-blocked_inv = sum(1 for x in invoices if x["status"] == "blocked")
 total_val = sum(float(x["total_amount"]) for x in invoices)
 blocked_val = sum(float(x["total_amount"]) for x in invoices if x["status"] == "blocked")
-match_rate = (matched_inv / total_inv * 100) if total_inv else 0.0
-
-render_summary(total_inv, matched_inv, blocked_inv, total_val, blocked_val, match_rate)
+render_summary(total_inv, matched_inv, total_inv - matched_inv, total_val, blocked_val,
+               (matched_inv / total_inv * 100) if total_inv else 0.0)
 st.markdown("<div style='height:0.9rem'></div>", unsafe_allow_html=True)
 
-tab_queue, tab_review, tab_agent, tab_audit = st.tabs([
-    "Invoice Queue",
-    "3-Way Match & Decision",
-    "AI Agent",
-    "Decision Log",
-])
+tab_work, tab_audit = st.tabs(["Invoices & Agent", "Recorded Decisions"])
 
-# ── Queue ──
-with tab_queue:
-    if not invoices:
-        st.info("No invoices match the selected filters. Try widening the date range or resetting filters.")
-    else:
-        df = pd.DataFrame(invoices)
-        df["Display Status"] = df["status"].map({
-            "matched": "✅ Matched",
-            "blocked": "⛔ Blocked",
-        })
-        display_cols = [
-            "inv_id", "po_id", "supplier", "item", "qty_billed",
-            "unit_price", "total_amount", "inv_date", "Display Status",
-            "discrepancies_count",
-        ]
-        st.dataframe(
-            df[display_cols],
-            width="stretch",
-            hide_index=True,
-            height=440,
-            column_config={
-                "inv_id": "Invoice",
-                "po_id": "Purchase Order",
-                "supplier": "Supplier",
-                "item": "Item",
-                "qty_billed": st.column_config.NumberColumn("Qty", format="%d"),
-                "unit_price": st.column_config.NumberColumn("Unit Price", format="₪%.2f"),
-                "total_amount": st.column_config.NumberColumn("Total Amount", format="₪%.2f"),
-                "inv_date": "Date",
-                "Display Status": "Status",
-                "discrepancies_count": st.column_config.ProgressColumn(
-                    "Discrepancies", format="%d", min_value=0,
-                    max_value=max(int(df["discrepancies_count"].max()), 1),
-                ),
-            },
-        )
+with tab_work:
+    col_table, col_chat = st.columns([1.08, 1], gap="medium")
 
-# ── Review ──
-with tab_review:
-    if not invoices:
-        st.info("No invoices available for review under the current filters.")
-    else:
-        inv_options = [x["inv_id"] for x in invoices]
-        default_idx = next((i for i, x in enumerate(invoices) if x["status"] == "blocked"), 0)
-        by_id = {x["inv_id"]: x for x in invoices}
-
-        selected_inv = st.selectbox(
-            "Select an invoice for detailed review",
-            options=inv_options,
-            index=default_idx,
-            format_func=lambda i: (
-                f"{i} — {by_id[i]['supplier']} | ₪{float(by_id[i]['total_amount']):,.2f} | "
-                f"{'⛔ Blocked' if by_id[i]['status'] == 'blocked' else '✅ Matched'}"
-            ),
-        )
-
-        match_res = json.loads(match_invoice(selected_inv))
-        if "error" in match_res:
-            st.error(match_res["error"])
+    # ── Invoice table ──
+    with col_table:
+        st.markdown('<div class="sec-title first">Invoices</div>', unsafe_allow_html=True)
+        st.caption("Select a row to fill the question and see its documents below.")
+        if not invoices:
+            hint = list_data.get("supplier_not_found", {}).get("did_you_mean")
+            st.info(f"Did you mean {', '.join(hint)}?" if hint else
+                    "No invoices match these filters. Widen the date range or reset the filters.")
         else:
-            docs = match_res["documents"]
-            discrepancies = match_res.get("discrepancies", [])
-            is_blocked = match_res.get("status") != "matched"
+            st.session_state["table_ids"] = [x["inv_id"] for x in invoices]
+            df = pd.DataFrame({
+                "Invoice": [x["inv_id"] for x in invoices],
+                "Status": [x["status"].capitalize() for x in invoices],
+                "Supplier": [x["supplier"] for x in invoices],
+                "Total": [x["total_amount"] for x in invoices],
+                "Reason": [short_reasons(x["discrepancies"]) for x in invoices],
+                "Decision": [DECISION_VIEW[last_decision[x["inv_id"]]][0] if x["inv_id"] in last_decision
+                             else "Waiting" for x in invoices],
+                "Date": [x["inv_date"] for x in invoices],
+            })
+            st.dataframe(
+                df.style.map(lambda v: STATUS_STYLE[v], subset=["Status"]),
+                width="stretch", hide_index=True, height=640, key="inv_table",
+                on_select=on_row_select, selection_mode="single-row",
+                column_config={
+                    "Invoice": st.column_config.TextColumn(width=78),
+                    "Status": st.column_config.TextColumn(width=72),
+                    "Supplier": st.column_config.TextColumn(width=128),
+                    "Total": st.column_config.NumberColumn(format="₪%.2f", width=88),
+                    "Reason": st.column_config.TextColumn(width=112),
+                },
+            )
 
-            render_verdict(match_res)
-            render_trace(docs, discrepancies)
+    # ── Agent chat ──
+    with col_chat:
+        head, reset = st.columns([2.4, 1], vertical_alignment="bottom")
+        head.markdown('<div class="sec-title first">Ask the agent</div>', unsafe_allow_html=True)
+        reset.button("New Chat", width="stretch", key="ag_new_chat", on_click=new_chat)
 
-            if discrepancies:
-                st.markdown('<div class="sec-title">Discrepancies Found</div>', unsafe_allow_html=True)
-                for d in discrepancies:
-                    render_discrepancy(d)
+        clicked = None
+        for row_start in (0, 2):
+            for col, (label, text) in zip(st.columns(2), QUICK_PROMPTS[row_start:row_start + 2]):
+                if col.button(label, width="stretch", key=f"quick_{label}"):
+                    clicked = text
 
-            st.markdown('<div class="sec-title">Document Comparison</div>', unsafe_allow_html=True)
-            c_po, c_gr, c_inv = st.columns(3)
-
-            with c_po:
-                has_po = docs["purchase_order"] is not None
-                render_doc_panel(
-                    "📄 Purchase Order", docs["purchase_order"], "purchase_order",
-                    "ok" if has_po else "bad",
-                    "Found" if has_po else "Missing",
-                    "No purchase order exists in the system for this invoice.",
-                    flagged_for("purchase_order", discrepancies),
-                )
-            with c_gr:
-                has_gr = docs["goods_receipt"] is not None
-                render_doc_panel(
-                    "📦 Goods Receipt", docs["goods_receipt"], "goods_receipt",
-                    "ok" if has_gr else "bad",
-                    "Found" if has_gr else "Missing",
-                    "No goods receipt was recorded for this purchase order.",
-                    flagged_for("goods_receipt", discrepancies),
-                )
-            with c_inv:
-                render_doc_panel(
-                    "🧾 Invoice", docs["invoice"], "invoice", "ok",
-                    "Found", "Invoice not found.",
-                    flagged_for("invoice", discrepancies),
-                )
-
-            st.markdown('<div class="sec-title">Record Decision</div>', unsafe_allow_html=True)
-
-            with st.form(key=f"form_{selected_inv}"):
-                f1, f2, f3 = st.columns([1.3, 2.7, 1])
-                with f1:
-                    decision_val = st.selectbox(
-                        "Decision",
-                        options=["approve", "hold", "reject"],
-                        format_func=lambda x: {
-                            "approve": "✅ Approve",
-                            "hold": "⏸️ Hold for review",
-                            "reject": "❌ Reject",
-                        }[x],
-                    )
-                with f2:
-                    reason_val = st.text_input(
-                        "Reason",
-                        placeholder="e.g., Price variance approved per supplier agreement",
-                    )
-                with f3:
-                    st.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
-                    save_btn = st.form_submit_button("Save Decision", width="stretch", type="primary")
-
-                explicit_confirm = st.checkbox(
-                    "I explicitly confirm recording this decision in the audit log (required especially to approve a blocked invoice).",
-                    key=f"confirm_{selected_inv}",
-                )
-
-                if save_btn:
-                    if is_blocked and decision_val == "approve" and not reason_val.strip():
-                        st.warning("A reason is required to approve a blocked invoice.")
-                    elif not explicit_confirm:
-                        st.warning("Please check the explicit confirmation box before saving the decision.")
-                    else:
-                        out = json.loads(record_decision(selected_inv, decision_val, reason_val))
-                        if out.get("success"):
-                            st.session_state["flash"] = out["message"]
-                            st.rerun()
-                        else:
-                            st.error(out.get("error", "Error saving decision"))
-
-# ── AI Agent ──
-with tab_agent:
-    st.markdown("### 🤖 AI Agent for 3-Way Match Verification")
-    st.caption("The agent uses deterministic tools to verify invoices, explain discrepancies (expected vs. actual), recommend decisions, and only writes to the decision log after explicit user confirmation.")
-
-    top_ag_1, top_ag_2 = st.columns([4, 1])
-    with top_ag_1:
-        st.markdown("**Quick example prompts:**")
-    with top_ag_2:
-        if st.button("New Chat", width="stretch", key="ag_new_chat"):
-            st.session_state["agent_messages"] = []
-            st.rerun()
-
-    q_col1, q_col2, q_col3, q_col4 = st.columns(4)
-    quick_prompts = [
-        ("Check INV-1001", "Check invoice INV-1001 against PO and GR, explain the result, and recommend a decision."),
-        ("Blocked Invoices", "Which invoices are currently blocked in the system, and what are the main discrepancies?"),
-        ("Duplicate / Missing GR", "Find invoices with a missing goods receipt or duplicate invoice flag and show expected vs. actual values."),
-        ("Unanswerable Question", "Why did the supplier raise prices?"),
-    ]
-    for btn_col, (btn_label, btn_prompt) in zip([q_col1, q_col2, q_col3, q_col4], quick_prompts):
-        with btn_col:
-            if st.button(btn_label, width="stretch"):
-                _handle_agent_prompt(btn_prompt, agent_provider, chosen_manual_model)
+        chat_box = st.container(height=486, border=True)
+        typed = st.chat_input("Ask about invoices, orders or discrepancies...", key="ag_input")
+        with chat_box:
+            history = st.session_state["agent_messages"]
+            if not history and not (clicked or typed):
+                st.info("Ask a question, pick an example, or select an invoice in the table. "
+                        "The agent recommends; a decision is saved only when you press a button.")
+            asking = bool(clicked or typed)
+            for i, m in enumerate(history):
+                render_message(m, i, is_last=(i == len(history) - 1) and not asking)
+            if asking:
+                ask_agent(clicked or typed, model)
                 st.rerun()
 
-    st.divider()
-    st.session_state.setdefault("agent_messages", [])
+    # ── Documents of the invoice in focus ──
+    focus = st.session_state.get("focus_inv") or next(
+        (x["inv_id"] for x in invoices if x["status"] == "blocked"), None)
+    if focus:
+        res = json.loads(match_invoice(focus))
+        docs, found = res["documents"], res["discrepancies"]
+        st.markdown(f'<div class="sec-title">Documents for {esc(focus)}</div>', unsafe_allow_html=True)
+        render_verdict(res)
+        render_trace(docs, found)
+        for d in found:
+            render_discrepancy(d)
 
-    if not st.session_state["agent_messages"]:
-        st.info("Ask a question below — e.g., *\"Can we approve a specific blocked invoice, and what are the expected vs. actual values?\"*")
+        panels = [
+            ("📄 Purchase Order", "purchase_order", "No purchase order exists for this invoice."),
+            ("📦 Goods Receipt", "goods_receipt", "No goods receipt was recorded for this order."),
+            ("🧾 Invoice", "invoice", "Invoice not found."),
+        ]
+        for col, (title, doc_key, empty_text) in zip(st.columns(3), panels):
+            with col:
+                exists = docs[doc_key] is not None
+                render_doc_panel(title, docs[doc_key], doc_key, "ok" if exists else "bad",
+                                 "Found" if exists else "Missing", empty_text, flagged_for(doc_key, found))
 
-    for msg in st.session_state["agent_messages"]:
-        with st.chat_message(msg["role"]):
-            if msg["role"] == "assistant":
-                steps = msg.get("tool_steps") or []
-                tools_used = ", ".join(s["tool"] for s in steps) if steps else "no tool call"
-                render(
-                    f"""
-                    <div class="agent-meta">
-                        <span class="agent-chip">Provider: {esc(msg.get('provider_used', ''))}</span>
-                        <span class="agent-chip">Model: {esc(msg.get('model_used', ''))}</span>
-                        <span class="agent-chip">Tools: {esc(tools_used)}</span>
-                    </div>
-                    """
-                )
-            st.markdown(msg["content"])
+        st.markdown(f'<div class="sec-title">Record a decision on {esc(focus)}</div>', unsafe_allow_html=True)
+        decision_buttons(focus, res["status"], f"doc_{focus}")
 
-            if msg.get("tool_steps"):
-                with st.expander(f"Agent steps & tool calls ({len(msg['tool_steps'])})"):
-                    for s in msg["tool_steps"]:
-                        st.markdown(f"**Tool:** `{s['tool']}`")
-                        st.markdown("**Arguments:**")
-                        st.code(s.get("arguments") or "{}", language="json")
-                        st.markdown("**Tool output:**")
-                        st.code(s.get("output") or "", language="json")
-
-    user_prompt = st.chat_input("Ask the agent about invoices, orders, discrepancies, or request recording a decision...")
-    if user_prompt:
-        _handle_agent_prompt(user_prompt, agent_provider, chosen_manual_model)
-        st.rerun()
-
-# ── Audit log ──
+# ── Recorded decisions ──
 with tab_audit:
-    if os.path.exists(DECISIONS_FILE):
-        dec_df = pd.read_csv(DECISIONS_FILE)
-
-        dec_col = next((c for c in dec_df.columns if c.lower() in ("decision",)), None)
-        if dec_col is not None and len(dec_df):
-            counts = dec_df[dec_col].astype(str).str.lower().value_counts()
-            pills = "".join(
-                f'<span class="pill {cls}">{label}: <span class="num">{int(counts.get(key, 0))}</span></span>'
-                for key, (label, cls) in DECISION_VIEW.items()
-            )
-            render(f'<div class="tally">{pills}</div>')
-
-        st.dataframe(dec_df, width="stretch", hide_index=True, height=400)
+    if decisions is None:
+        st.info("No decisions were recorded yet. Press Approve, Hold or Reject on an invoice to record one.")
+    else:
+        counts = decisions["decision"].value_counts()
+        pills = "".join(
+            f'<span class="pill {cls}">{label}: <span class="num">{int(counts.get(key, 0))}</span></span>'
+            for key, (label, cls) in DECISION_VIEW.items()
+        )
+        render(f'<div class="tally">{pills}</div>')
+        st.dataframe(decisions.iloc[::-1], width="stretch", hide_index=True, height=400)
         st.download_button(
             label="⬇️ Download Decision Log (CSV)",
-            data=dec_df.to_csv(index=False).encode("utf-8-sig"),
+            data=decisions.to_csv(index=False).encode("utf-8-sig"),
             file_name="decisions_export.csv",
             mime="text/csv",
         )
-    else:
-        st.info("No decisions have been recorded yet. You can record a decision in the **3-Way Match & Decision** tab or ask the agent after explicit confirmation.")

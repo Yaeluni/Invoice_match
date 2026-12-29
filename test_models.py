@@ -5,11 +5,6 @@ from openai import OpenAI
 load_dotenv()
 
 PROVIDERS = {
-    "Google AI Studio": {
-        "api_key": os.getenv("GEMINI_API_KEY"),
-        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
-        "skip_words": ["embedding", "imagen", "veo", "tts", "audio", "aqa"],
-    },
     "Groq": {
         "api_key": os.getenv("GROQ_API_KEY"),
         "base_url": "https://api.groq.com/openai/v1",
