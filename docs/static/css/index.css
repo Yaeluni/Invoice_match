@@ -91,8 +91,9 @@ code { font-family: var(--mono); font-size: 0.9em; color: inherit; background: n
 .caption { text-align: center; font-size: 0.92rem; color: var(--ink-3); margin-top: 1rem; }
 
 /* Video */
+.video-slot[hidden], video[hidden] { display: none !important; }
 .video-slot { aspect-ratio: 16 / 9; border: 1px dashed var(--ink-3); border-radius: 8px; display: grid; place-items: center; color: var(--ink-3); background: var(--band); }
-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: var(--ink); }
+video, #demo-video iframe { border: 0; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: var(--ink); }
 
 /* Discrepancy kinds */
 .kinds div { display: grid; grid-template-columns: 9rem 1fr; padding: 0.65rem 0; border-top: 1px solid var(--line); }

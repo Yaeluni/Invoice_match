@@ -105,8 +105,12 @@
 <section class="section" id="video">
   <div class="container is-max-desktop">
     <h2 class="title is-3">Demo video</h2>
-    <!-- VIDEO: replace this block with the <video> element -->
-    <div class="video-slot"><p>The demo video will appear here.</p></div>
+    <!-- VIDEO: upload the file as docs/static/videos/demo.mp4 and it plays here, no change to this page.
+         For a YouTube video, put its ID in data-youtube instead. Steps: docs/static/videos/README.md -->
+    <div id="demo-video" data-youtube="">
+      <video controls preload="metadata" aria-label="Demo video of Invoice Match"><source src="static/videos/demo.mp4" type="video/mp4"></video>
+      <div class="video-slot" hidden><p>The demo video will appear here.</p></div>
+    </div>
   </div>
 </section>
 

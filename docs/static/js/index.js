@@ -22,3 +22,27 @@
     });
   });
 })();
+
+// Demo video: a YouTube ID wins, then static/videos/demo.mp4, and a short note if there is neither yet.
+(function () {
+  const box = document.getElementById('demo-video');
+  const video = box.querySelector('video');
+  const id = box.dataset.youtube.trim();
+
+  if (id) {
+    const frame = document.createElement('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id);
+    frame.title = 'Demo video of Invoice Match';
+    frame.allow = 'fullscreen; picture-in-picture; encrypted-media';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.replaceChildren(frame);
+    return;
+  }
+
+  function showNote() {
+    video.hidden = true;
+    box.querySelector('.video-slot').hidden = false;
+  }
+  video.querySelector('source').addEventListener('error', showNote);
+  if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) showNote();
+})();
