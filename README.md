@@ -2,12 +2,10 @@
 
 An AI agent that helps an accounts payable clerk decide whether a supplier invoice can be paid. It compares three documents, the purchase order, the goods receipt and the invoice (a *3-way match*), explains every discrepancy with the numbers from the documents, and recommends a decision. Nothing is recorded until the clerk presses a button.
 
-**[Live demo](https://invoice-match.streamlit.app/)** · **[Project page](https://shilo-burgansky.github.io/Invoice_match/)**. The demo runs on free hosting, so the first load can take tens of seconds.
-
 ![The app: invoices on the left, the agent on the right, and the three documents below](docs/app-screenshot.png)
 
 Final project for the *Vibe Coding* course, project 1: matching invoices to purchase orders.
-Team: Yael Albin, Uriel Zino, Shilo Burgansky.
+Team: Yael Albin, Uriel Zino, Shilo Burgansky. [Project page](https://shilo-burgansky.github.io/Invoice_match/) with the model comparison and the demo video.
 
 ## What it does
 
