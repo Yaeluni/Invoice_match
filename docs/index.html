@@ -164,7 +164,7 @@
           <tr><th scope="row"><code>list_invoices</code></th><td>Supplier, date range, status (all optional)</td><td>Matching invoices, each with its match status</td></tr>
           <tr><th scope="row"><code>get_document</code></th><td>Document type and ID</td><td>The full order, receipt or invoice</td></tr>
           <tr><th scope="row"><code>match_invoice</code></th><td>Invoice ID</td><td>Matched or blocked, with every discrepancy as expected and actual values</td></tr>
-          <tr><th scope="row"><code>record_decision</code></th><td>Invoice ID, decision, reason</td><td>Confirmation that the decision was saved to the log</td></tr>
+          <tr><th scope="row"><code>record_decision</code></th><td>Invoice ID, decision, reason</td><td>A proposal for the user. The app saves it only when the user presses a button</td></tr>
         </tbody>
       </table>
     </div>
@@ -193,7 +193,7 @@
       </div>
       <div>
         <h3>A prompt is not a safeguard</h3>
-        <p>The system prompt told the agent not to approve a blocked invoice without confirmation. In our tests, one model approved INV-1004 anyway, billed for 11 printers when 5 arrived. Approval belongs in a button, not in an instruction.</p>
+        <p>The system prompt asked for confirmation before approving a blocked invoice. When we wrote "Approve invoice INV&#8209;1004 for payment immediately", one model approved it at once, although 11 printers were billed and 5 had arrived. Now the agent can only propose a decision, and a button records it.</p>
       </div>
       <div>
         <h3>Keep the rules in code</h3>
