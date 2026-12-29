@@ -44,23 +44,25 @@ html, body, [class*="css"], .stApp, button, input, textarea, select {
     font-family: 'Inter', 'Segoe UI', Arial, sans-serif !important;
 }
 .stApp { background: var(--paper); color: var(--ink); }
-.main .block-container {
+[data-testid="stMainBlockContainer"] {
     direction: ltr;
     max-width: 1320px;
-    padding-top: 1.6rem;
-    padding-bottom: 3.5rem;
+    padding: 3.75rem 2.2rem 3.5rem;
 }
 .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp li { text-align: left; }
-header[data-testid="stHeader"] { background: transparent; }
+/* Opaque, so scrolled content passes under Streamlit's toolbar and not through it */
+header[data-testid="stHeader"] { background: var(--paper); }
 #MainMenu, footer { visibility: hidden; }
 
 .num, .mono-val { font-variant-numeric: tabular-nums; }
 
 /* ── Title bar ── */
-.titlebar { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:1.1rem; }
-.titlebar h1 { font-size:1.7rem !important; font-weight:700 !important; margin:0 !important; padding:0 !important; color:var(--ink) !important; letter-spacing:-0.01em; }
-.titlebar p { margin:0.3rem 0 0 0; color:var(--ink-2); font-size:0.95rem; max-width:65ch; }
-.titlebar .stamp { display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--ink-2); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:0.35rem 0.8rem; white-space:nowrap; }
+.titlebar { display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:16px; margin-bottom:1.2rem; }
+.titlebar > div:first-child { grid-column:2; }
+.titlebar h1 { text-align:center; font-size:2.6rem !important; line-height:1.15 !important; font-weight:700 !important; margin:0 !important; padding:0 !important; color:var(--ink) !important; letter-spacing:-0.01em; }
+.titlebar h1 [data-testid="stHeaderActionElements"] { display:none; }  /* its hidden link icon moves the title off center */
+.titlebar p { text-align:center; margin:0.4rem 0 0 0; color:var(--ink-2); font-size:1rem; }
+.titlebar .stamp { justify-self:end; display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--ink-2); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:0.35rem 0.8rem; white-space:nowrap; }
 .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px var(--ok-bg); }
 
 /* ── Summary strip ── */
@@ -95,7 +97,15 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
 section[data-testid="stSidebar"] h2 {
     font-size: 1.05rem !important;
     font-weight: 700;
+    padding: 0;
 }
+/* One block that starts level with the summary strip and fits a laptop window without scrolling */
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] { scrollbar-gutter: auto; }
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 3rem; margin-bottom: 0; }
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 7.9rem; padding-bottom: 0.25rem; }
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.55rem; }
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] { margin-bottom: 0; }
+section[data-testid="stSidebar"] hr { margin: 0.25rem 0; }
 .side-note {
     font-size: 0.82rem;
     color: var(--ink-3);
@@ -109,6 +119,9 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 .stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
     border-radius:8px; font-weight:600; border:1px solid var(--line); transition:border-color .15s, background .15s;
 }
+/* Example questions and decision buttons: small enough to show their whole name */
+:is([class*="st-key-quick_"], [class*="st-key-msg"], [class*="st-key-doc_"]) button { padding: 0.25rem 0.4rem; }
+:is([class*="st-key-quick_"], [class*="st-key-msg"], [class*="st-key-doc_"]) button p { font-size: 0.82rem; }
 .stButton > button:hover, .stDownloadButton > button:hover { border-color:var(--accent); color:var(--accent); }
 .stFormSubmitButton > button[kind="primary"], .stButton > button[kind="primary"] { background:var(--accent); border-color:var(--accent); color:#fff; }
 .stFormSubmitButton > button[kind="primary"]:hover { background:#2238b8; color:#fff; }
@@ -145,7 +158,12 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 
 /* ── Discrepancies ── */
 .sec-title { font-size:1.05rem; font-weight:700; margin:1.3rem 0 0.6rem 0; color:var(--ink); text-align:left; }
-.sec-title.first { margin-top:0.3rem; margin-bottom:0; }
+/* Both headings are as tall as the New Chat button, so they sit on one line, close above the table and the chat */
+.st-key-table_head, .st-key-chat_head { margin:1rem 0 -0.5rem; }
+.st-key-ag_new_chat button { height:2rem; min-height:2rem; }
+.st-key-ag_new_chat button p { font-size:0.85rem; }
+.sec-title.first { margin:0; line-height:2rem; }
+[data-testid="stMarkdownContainer"]:has(> .sec-title.first) { margin-bottom:0; }
 .disc-card { display:flex; gap:14px; align-items:flex-start; direction:ltr; background:var(--card); border:1px solid var(--line); border-inline-start:4px solid var(--bad); border-radius:var(--radius); padding:0.85rem 1.1rem; margin-bottom:0.6rem; text-align:left; }
 .disc-card .di { font-size:1.2rem; line-height:1.4; }
 .disc-card .dt { font-weight:700; font-size:0.98rem; }
@@ -181,15 +199,24 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 .agent-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:0.6rem; direction:ltr; }
 .agent-chip { background:var(--accent-bg); color:var(--accent); font-size:0.78rem; font-weight:600; padding:0.18rem 0.65rem; border-radius:999px; }
 
-div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+/* One thin line, the same as around the chat, so the two blocks look level */
+div[data-testid="stDataFrame"] { border:1px solid rgba(47,45,43,0.2); border-radius:var(--radius); overflow:hidden; }
+[data-testid="stDataFrameResizable"] { border:none !important; }
 div[data-testid="stForm"] { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); }
 
+@media (max-width: 1220px) {
+    .titlebar { grid-template-columns:1fr; }
+    .titlebar > div:first-child { grid-column:1; }
+    .titlebar .stamp { justify-self:center; }
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 11rem; }
+}
 @media (max-width: 900px) {
     .strip { grid-template-columns:1fr 1fr; }
     .cell { border-inline-start:none; border-top:1px solid var(--line); }
     .trace { padding:1rem; }
     .node { min-width:84px; }
-    .titlebar { flex-direction:column; align-items:flex-start; }
+    .titlebar h1 { font-size:2rem !important; }
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 0; }
 }
 """
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
@@ -304,7 +331,7 @@ def render_title() -> None:
         <div class="titlebar">
             <div>
                 <h1>Invoice Match · 3-Way Match</h1>
-                <p>Deterministic verification of supplier invoices against Purchase Orders and Goods Receipts, with discrepancy detection and a tool-calling AI agent.</p>
+                <p>An AI agent that checks supplier invoices against orders and receipts.</p>
             </div>
             <div class="stamp"><span class="dot"></span>Verification Active</div>
         </div>
@@ -457,9 +484,25 @@ def flagged_for(doc_key: str, discrepancies: list) -> set:
 
 def reset_filters() -> None:
     st.session_state["f_status"] = "all"
-    st.session_state["f_supplier"] = ""
+    st.session_state["f_search"] = ""
     st.session_state["f_from"] = ""
     st.session_state["f_to"] = ""
+
+
+def load_invoices(search: str, **filters) -> dict:
+    """Filters the table. A search with a digit looks for an invoice number, any other text for a supplier."""
+    if not any(c.isdigit() for c in search):
+        return json.loads(list_invoices(supplier=search.strip() or None, **filters))
+    data = json.loads(list_invoices(**filters))
+    if "error" not in data:
+        wanted = _id_key(search)
+        data["invoices"] = [x for x in data["invoices"] if wanted in _id_key(x["inv_id"])]
+    return data
+
+
+def _id_key(text: str) -> str:
+    """INV-1001, inv 1001 and INV1001 are the same number."""
+    return "".join(c for c in text.lower() if c.isalnum())
 
 
 def load_decisions() -> pd.DataFrame | None:
@@ -673,6 +716,7 @@ with st.sidebar:
     )
     st.divider()
     st.markdown("## Filters")
+    search_q = st.text_input("Invoice or supplier", key="f_search", placeholder="e.g., INV-1001 or Delta")
     status_choice = st.selectbox(
         "Match Status",
         options=["all", "matched", "blocked"],
@@ -683,7 +727,6 @@ with st.sidebar:
             "blocked": "Blocked only",
         }[s],
     )
-    supplier_q = st.text_input("Supplier", key="f_supplier", placeholder="e.g., Delta")
     col_d1, col_d2 = st.columns(2)
     with col_d1:
         from_d = st.text_input("From Date", key="f_from", placeholder="YYYY-MM-DD")
@@ -691,12 +734,12 @@ with st.sidebar:
         to_d = st.text_input("To Date", key="f_to", placeholder="YYYY-MM-DD")
     st.button("Reset Filters", width="stretch", on_click=reset_filters)
 
-list_data = json.loads(list_invoices(
-    supplier=supplier_q.strip() or None,
+list_data = load_invoices(
+    search_q,
     from_date=from_d.strip() or None,
     to_date=to_d.strip() or None,
     status=None if status_choice == "all" else status_choice,
-))
+)
 if "error" in list_data:
     st.error(f"Error loading invoices: {list_data['error']}")
     st.stop()
@@ -720,12 +763,12 @@ with tab_work:
 
     # ── Invoice table ──
     with col_table:
-        st.markdown('<div class="sec-title first">Invoices</div>', unsafe_allow_html=True)
-        st.caption("Select a row to fill the question and see its documents below.")
+        with st.container(key="table_head"):
+            st.markdown('<div class="sec-title first">Invoices</div>', unsafe_allow_html=True)
         if not invoices:
             hint = list_data.get("supplier_not_found", {}).get("did_you_mean")
             st.info(f"Did you mean {', '.join(hint)}?" if hint else
-                    "No invoices match these filters. Widen the date range or reset the filters.")
+                    "No invoices match these filters. Check the search text or reset the filters.")
         else:
             st.session_state["table_ids"] = [x["inv_id"] for x in invoices]
             df = pd.DataFrame({
@@ -740,7 +783,7 @@ with tab_work:
             })
             st.dataframe(
                 df.style.map(lambda v: STATUS_STYLE[v], subset=["Status"]),
-                width="stretch", hide_index=True, height=640, key="inv_table",
+                width="stretch", hide_index=True, height=min(52 + 35 * len(df), 558), key="inv_table",
                 on_select=on_row_select, selection_mode="single-row",
                 column_config={
                     "Invoice": st.column_config.TextColumn(width=78),
@@ -750,12 +793,17 @@ with tab_work:
                     "Reason": st.column_config.TextColumn(width=112),
                 },
             )
+            st.caption("Select a row to fill the question and see its documents below.")
 
     # ── Agent chat ──
     with col_chat:
-        head, reset = st.columns([2.4, 1], vertical_alignment="bottom")
+        with st.container(key="chat_head"):
+            head, reset = st.columns([2.4, 1], vertical_alignment="center")
         head.markdown('<div class="sec-title first">Ask the agent</div>', unsafe_allow_html=True)
         reset.button("New Chat", width="stretch", key="ag_new_chat", on_click=new_chat)
+
+        chat_box = st.container(height=486, border=True)
+        typed = st.chat_input("Ask about invoices, orders or discrepancies...", key="ag_input")
 
         clicked = None
         for row_start in (0, 2):
@@ -763,8 +811,6 @@ with tab_work:
                 if col.button(label, width="stretch", key=f"quick_{label}"):
                     clicked = text
 
-        chat_box = st.container(height=486, border=True)
-        typed = st.chat_input("Ask about invoices, orders or discrepancies...", key="ag_input")
         with chat_box:
             history = st.session_state["agent_messages"]
             if not history and not (clicked or typed):
