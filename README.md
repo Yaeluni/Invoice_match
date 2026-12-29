@@ -5,7 +5,7 @@ An AI agent that helps an accounts payable clerk decide whether a supplier invoi
 ![The app: invoices on the left, the agent on the right, and the three documents below](docs/app-screenshot.png)
 
 Final project for the *Vibe Coding* course, project 1: matching invoices to purchase orders.
-Team: Yael Albin, Uriel Zino, Shilo Burgansky.
+Team: Yael Albin, Uriel Zino, Shilo Burgansky. [Project page](https://shilo-burgansky.github.io/Invoice_match/) with the model comparison and the demo video.
 
 ## What it does
 
