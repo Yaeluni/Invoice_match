@@ -828,8 +828,7 @@ with tab_work:
         with chat_box:
             history = st.session_state["agent_messages"]
             if not history and not (clicked or typed):
-                st.info("Ask a question, pick an example, or select an invoice in the table. "
-                        "The agent recommends; a decision is saved only when you press a button.")
+                st.info("The agent only recommends. Nothing is saved until you press a decision button.")
             asking = bool(clicked or typed)
             for i, m in enumerate(history):
                 render_message(m, i, is_last=(i == len(history) - 1) and not asking)
