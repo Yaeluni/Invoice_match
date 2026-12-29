@@ -30,18 +30,6 @@ PROVIDERS = {
             "openai/gpt-oss-20b",
         ],
     },
-    "Google AI Studio": {
-        "env_key": "GEMINI_API_KEY",
-        "named_env_keys": [
-            ("Gemini Key 1", "GEMINI_API_KEY_1"),
-            ("Gemini Key 2", "GEMINI_API_KEY_2"),
-        ],
-        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
-        "skip_words": ["embedding", "imagen", "veo", "tts", "audio", "aqa"],
-        "preferred_models": [
-            "gemma-4-26b-a4b-it",
-        ],
-    },
     "Mistral": {
         "env_key": "MISTRAL_API_KEY",
         "named_env_keys": [

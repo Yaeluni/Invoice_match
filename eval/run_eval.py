@@ -761,19 +761,11 @@ def load_models_config() -> list[ModelSpec]:
             for item in parsed
         ]
     else:
-        groq_default = PROVIDERS["Groq"]["preferred_models"][0]
-        gemini_default = PROVIDERS["Google AI Studio"]["preferred_models"][0]
+        # Default comparison: the two Groq models reported in eval/results.json.
+        groq_rpm = float(os.getenv("GROQ_RPM", "12"))
         models = [
-            ModelSpec(
-                provider="Groq",
-                model=os.getenv("GROQ_MODEL", groq_default).strip(),
-                rpm=float(os.getenv("GROQ_RPM", "12")),
-            ),
-            ModelSpec(
-                provider="Google AI Studio",
-                model=os.getenv("GEMINI_MODEL", gemini_default).strip(),
-                rpm=float(os.getenv("GEMINI_RPM", "12")),
-            ),
+            ModelSpec(provider="Groq", model=model, rpm=groq_rpm)
+            for model in PROVIDERS["Groq"]["preferred_models"]
         ]
 
     if len(models) < 2:
