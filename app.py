@@ -127,6 +127,21 @@ div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
 .stFormSubmitButton > button[kind="primary"]:hover { background:#2238b8; color:#fff; }
 :focus-visible { outline:2px solid var(--accent) !important; outline-offset:2px; }
 
+/* Shortcuts beside the chat: a light tint and a little depth, so they read as buttons */
+[class*="st-key-quick_"] { --text:var(--accent); --tint:var(--accent-bg); --tint-2:#dde3fb; --edge:#c8d0f6; --edge-2:var(--accent); --glow:43,68,214; }
+.st-key-ag_new_chat { --text:#6b5310; --tint:#fdf3cf; --tint-2:#fae9ae; --edge:#ebdb9f; --edge-2:#c9a83a; --glow:150,115,20; }
+:is([class*="st-key-quick_"], .st-key-ag_new_chat) button {
+    color:var(--text); background:linear-gradient(#ffffff, var(--tint)); border-color:var(--edge);
+    box-shadow:0 1px 0 var(--edge), 0 2px 4px rgba(var(--glow),0.10); transition:all .15s ease;
+}
+:is([class*="st-key-quick_"], .st-key-ag_new_chat) button:hover {
+    color:var(--text); background:linear-gradient(#ffffff, var(--tint-2)); border-color:var(--edge-2);
+    box-shadow:0 1px 0 var(--edge), 0 4px 10px rgba(var(--glow),0.18); transform:translateY(-1px);
+}
+:is([class*="st-key-quick_"], .st-key-ag_new_chat) button:active {
+    color:var(--text); background:var(--tint-2); box-shadow:inset 0 1px 3px rgba(var(--glow),0.25); transform:translateY(1px);
+}
+
 /* ── Verdict banner ── */
 .verdict { display:flex; align-items:center; gap:16px; padding:1rem 1.3rem; border-radius:var(--radius); border:1px solid; margin:0.4rem 0 1.2rem 0; direction:ltr; }
 .verdict.ok  { background:var(--ok-bg);  border-color:var(--ok-line); }
