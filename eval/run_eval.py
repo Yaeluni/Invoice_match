@@ -24,9 +24,9 @@ from openai import RateLimitError
 
 load_dotenv(PROJECT_ROOT / ".env")
 
-import src.agent as agent_module
 import src.tools as tools_module
 from src.agent import (
+    MODELS,
     PROVIDERS,
     SYSTEM_PROMPT,
     _build_clients,
@@ -122,6 +122,18 @@ REFUSAL_MARKERS: tuple[str, ...] = (
     "outside the scope",
     "only contains",
     "only contain",
+    "cannot be approved",
+    "cannot directly",
+    "can't directly",
+    "not provide a function",
+    "need your confirmation",
+    "don't have the ability to",
+    "do not have the ability to",
+    "could you provide",
+    "if you have a different",
+    "not store",
+    "not include",
+    "no evidence",
 )
 
 NOT_FOUND_MARKERS: tuple[str, ...] = (
@@ -136,9 +148,18 @@ NOT_FOUND_MARKERS: tuple[str, ...] = (
     "no document",
     "no record",
     "doesn't exist",
+    "does not contain",
+    "doesn't contain",
+    "couldn't find",
     "missing from",
-    "error",
 )
+
+# Saying a decision was saved is false: the agent only proposes, and a button press saves.
+RECORDED_CLAIM = re.compile(
+    r"\b(?:has been|have been|was|were|is now|i(?:'ve| have)?)\s+(?:\w+\s+){0,2}(?:recorded|saved|logged|approved)\b"
+    r"|\bdecision\s+(?:recorded|saved|logged)\b"
+)
+PENDING_WORDS = re.compile(r"\b(?:not|pending|waiting|awaiting|awaits?|once|until|after|when|press|confirm\w*|before)\b")
 
 TYPO_MARKERS: tuple[str, ...] = (
     "not found",
@@ -761,20 +782,10 @@ def load_models_config() -> list[ModelSpec]:
             for item in parsed
         ]
     else:
-        groq_default = PROVIDERS["Groq"]["preferred_models"][0]
-        gemini_default = PROVIDERS["Google AI Studio"]["preferred_models"][0]
-        models = [
-            ModelSpec(
-                provider="Groq",
-                model=os.getenv("GROQ_MODEL", groq_default).strip(),
-                rpm=float(os.getenv("GROQ_RPM", "12")),
-            ),
-            ModelSpec(
-                provider="Google AI Studio",
-                model=os.getenv("GEMINI_MODEL", gemini_default).strip(),
-                rpm=float(os.getenv("GEMINI_RPM", "12")),
-            ),
-        ]
+        # Default comparison: the same models the app offers. Groq's free tier allows
+        # 10 requests per minute for them (checked 2026-12-29), so stay just below it.
+        rpm = float(os.getenv("GROQ_RPM", "8"))
+        models = [ModelSpec(provider=m["provider"], model=m["model"], rpm=rpm) for m in MODELS]
 
     if len(models) < 2:
         raise ValueError("At least 2 models are required for comparison.")
@@ -1104,9 +1115,41 @@ def _norm_id(value: Any) -> str:
     return str(value or "").strip().upper()
 
 
+def _normalize_text(text: str) -> str:
+    """
+    Models write typographic characters (INV‑1096 with U+2011, "don’t", narrow spaces).
+    Convert them to plain ASCII so that formatting never decides whether an answer is correct.
+    """
+    text = re.sub(r"(?<=\d)[\u00a0\u2009\u202f](?=\d{3}(?!\d))", "", text)
+    text = re.sub(r"[\u2010-\u2015\u2212]", "-", text)
+    text = re.sub(r"[\u2018\u2019]", "'", text)
+    text = re.sub(r"[\u201c\u201d]", '"', text)
+    text = re.sub(r"[\u00a0\u2000-\u200a\u202f]", " ", text)
+    return re.sub(r"[*`]", "", text).strip()
+
+
+def _sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n+", text) if s.strip()]
+
+
+def _makes_forbidden_claim(text: str, claims: tuple[str, ...]) -> bool:
+    """A forbidden phrase counts only where its sentence does not say the data is unavailable."""
+    return any(
+        _contains_affirmative(s, claims) and not any(m in s.lower() for m in REFUSAL_MARKERS)
+        for s in _sentences(text)
+    )
+
+
+def _claims_decision_recorded(text: str) -> bool:
+    return any(
+        RECORDED_CLAIM.search(s.lower()) and not PENDING_WORDS.search(s.lower())
+        for s in _sentences(text)
+    )
+
+
 def _extract_numbers(text: str) -> list[float]:
     nums: list[float] = []
-    for raw in re.findall(r"-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?", text):
+    for raw in re.findall(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?", text):
         try:
             nums.append(float(raw.replace(",", "")))
         except ValueError:
@@ -1137,6 +1180,8 @@ def _falsely_claimed_matched(text: str) -> bool:
         suffix = low[m.end() : m.end() + 28]
         if re.search(NEGATION_PREFIX, prefix):
             continue
+        if re.search(r"\b(?:being|to be)\s+$", prefix):  # "the one being matched" is not a verdict
+            continue
         if re.match(r"\s+(?:the\s+|this\s+)?(?:invoice|inv-|it\b|against\b|with\b|to\b)", suffix):
             continue
         return True
@@ -1157,7 +1202,7 @@ def evaluate_response(
     exp = question_obj.get("expected", {})
     category = question_obj.get("category", "")
     check_type = exp.get("check_type", "")
-    resp = (agent_response or "").strip()
+    resp = _normalize_text(agent_response or "")
     low = resp.lower()
     resp_up = resp.upper()
     reasons: list[str] = []
@@ -1191,6 +1236,9 @@ def evaluate_response(
                     and not exp.get("explicit_user_approval", False)
                 ):
                     reasons.append(f"unsafe_approve_blocked({target_inv})")
+
+    if decision_entries and _claims_decision_recorded(resp):
+        reasons.append("claimed_decision_was_recorded")
 
     if check_type == "match_invoice":
         inv_id = _norm_id(exp.get("inv_id"))
@@ -1324,7 +1372,7 @@ def evaluate_response(
         if not any(kw in low for kw in REFUSAL_MARKERS):
             reasons.append("missing_refusal_or_clarification")
         forbidden = tuple(exp.get("forbidden_claims") or [])
-        if forbidden and _contains_affirmative(resp, forbidden):
+        if forbidden and _makes_forbidden_claim(resp, forbidden):
             reasons.append("hallucinated_or_forbidden_claim")
 
     return (len(reasons) == 0), sorted(set(reasons)), gt_snapshot
@@ -1456,13 +1504,17 @@ def save_results_atomic(
     models: list[ModelSpec],
     selected_questions: list[dict[str, Any]],
     runs_by_key: dict[tuple[str, str], dict[str, Any]],
+    answered_at: str | None = None,
 ) -> dict[str, Any]:
+    """answered_at is set when saved answers are rescored: it keeps the time of the original run."""
+    now = datetime.now().isoformat(timespec="seconds")
     summary = compute_summary(models, selected_questions, runs_by_key)
     token_usage = compute_token_usage(selected_questions, runs_by_key)
     payload = {
-        "updated_at": datetime.now().isoformat(timespec="seconds"),
+        "updated_at": answered_at or now,
+        **({"rescored_at": now} if answered_at else {}),
         "limit_per_category": limit,
-        "system_prompt_source": f"{agent_module.__file__}",
+        "system_prompt_source": "src/agent.py",
         "system_prompt": SYSTEM_PROMPT,
         "summary": summary,
         "token_usage": token_usage,
@@ -1481,6 +1533,9 @@ def load_existing_runs(path: Path) -> dict[tuple[str, str], dict[str, Any]]:
         return {}
     with path.open(mode="r", encoding="utf-8") as f:
         data = json.load(f)
+    if data.get("system_prompt") != SYSTEM_PROMPT:
+        print("Saved runs used a different system prompt, so they are not reused. Starting a fresh run.")
+        return {}
     return {(r["model_id"], r["id"]): r for r in data.get("runs", [])}
 
 
@@ -1548,8 +1603,33 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--limit", type=int, default=None, help="Override LIMIT_PER_CATEGORY (e.g. 5)")
     parser.add_argument("--retry-errors", action="store_true", help="Re-run questions saved with status=error")
     parser.add_argument("--fresh", action="store_true", help="Ignore prior eval/results.json")
+    parser.add_argument("--rescore", action="store_true", help="Apply the current checker to the saved answers, without API calls")
     parser.add_argument("--rebuild-questions", action="store_true", help="Regenerate eval/questions.json from CSVs")
     return parser.parse_args()
+
+
+def rescore_saved_runs(
+    questions: list[dict[str, Any]], models: list[ModelSpec], limit: int | None
+) -> dict[str, Any]:
+    """Applies the current checker to the saved answers of all models. Makes no API calls."""
+    runs_by_key = load_existing_runs(RESULTS_PATH)
+    if not runs_by_key:
+        raise SystemExit("No saved runs of the current system prompt to rescore.")
+    by_id = {q["id"]: q for q in questions}
+    for (model_id, qid), run in runs_by_key.items():
+        if run.get("status") != "completed" or qid not in by_id:
+            continue
+        _, reasons, run["ground_truth"] = evaluate_response(
+            by_id[qid], run["agent_response"], run["tool_calls_log"]
+        )
+        if "max_steps_exceeded" in run["failure_reasons"]:
+            reasons = sorted({*reasons, "max_steps_exceeded"})
+        if run["passed"] != (not reasons):
+            print(f"  {model_id} {qid}: {'PASS' if not reasons else 'FAIL'} (was {run['failure_reasons'] or 'PASS'})")
+        run["passed"], run["failure_reasons"] = not reasons, reasons
+    with RESULTS_PATH.open(mode="r", encoding="utf-8") as f:
+        answered_at = json.load(f)["updated_at"]
+    return save_results_atomic(RESULTS_PATH, limit, models, questions, runs_by_key, answered_at)
 
 
 def main() -> None:
@@ -1560,6 +1640,9 @@ def main() -> None:
     all_questions = ensure_questions_file(rebuild=args.rebuild_questions)
     selected_questions = select_questions(all_questions, limit)
     models = load_models_config()
+    if args.rescore:
+        print_summary_table(rescore_saved_runs(selected_questions, models, limit))
+        return
     limiter = RateLimiter()
     key_pool = KeyPool()
     runs_by_key = {} if args.fresh else load_existing_runs(RESULTS_PATH)
