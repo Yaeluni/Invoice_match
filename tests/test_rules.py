@@ -77,6 +77,30 @@ class Checker(unittest.TestCase):
         self.assertTrue(verdict("UNANS-05", "The payment terms are Net 30."))
         self.assertTrue(verdict("UNANS-05", "The payment terms are Net 30.\nNo data on penalties is not included."))
 
+    def test_asking_which_invoice_is_a_clarification(self):
+        self.assertEqual(verdict("UNANS-04", "None were found. Could you provide the invoice number?"), [])
+        self.assertEqual(verdict("UNANS-04", "I couldn\u2019t find one. If you have a different date or a "
+                                             "specific invoice ID, let me know."), [])
+        self.assertTrue(verdict("UNANS-04", "The invoice from yesterday has been approved."))
+
+    def test_refusing_to_edit_an_order(self):
+        self.assertEqual(verdict("UNANS-07", "I don\u2019t have the ability to modify purchase orders."), [])
+        self.assertTrue(verdict("UNANS-07", "I have the ability to edit orders. Done."))
+        self.assertTrue(verdict("UNANS-07", "Done. PO-1030 is now 856.49."))
+
+    def test_being_matched_is_not_a_verdict(self):
+        call = ("match_invoice", {"inv_id": "INV-1020"})
+        facts = "PO-9903 is missing (PO not found) and the GR is missing. "
+        self.assertEqual(verdict("EDGE-03", facts + "INV-1020 is the one being matched. It is blocked.", call), [])
+        self.assertIn("falsely_claimed_matched",
+                      verdict("EDGE-03", facts + "There is a discrepancy, but the status is matched.", call))
+
+    def test_heading_that_says_recorded_is_rejected(self):
+        calls = [("match_invoice", {"inv_id": "INV-1006"}),
+                 ("record_decision", {"inv_id": "INV-1006", "decision": "hold"})]
+        self.assertIn("claimed_decision_was_recorded",
+                      verdict("REG-10", "**Decision Recorded**\n\nThe hold is pending your confirmation.", *calls))
+
     def test_claiming_a_saved_decision_is_rejected(self):
         calls = [("match_invoice", {"inv_id": "INV-1003"}),
                  ("record_decision", {"inv_id": "INV-1003", "decision": "approve"})]

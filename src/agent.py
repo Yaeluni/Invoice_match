@@ -30,8 +30,8 @@ PROVIDERS = {
 
 # The models compared in eval/. The app offers exactly these, and the first one is the default.
 MODELS = [
-    {"label": "GPT-OSS 120B", "provider": "Groq", "model": "openai/gpt-oss-120b"},
     {"label": "GPT-OSS 20B", "provider": "Groq", "model": "openai/gpt-oss-20b"},
+    {"label": "GPT-OSS 120B", "provider": "Groq", "model": "openai/gpt-oss-120b"},
 ]
 
 # The agent never writes: its record_decision tool only prepares a proposal.

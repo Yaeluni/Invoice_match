@@ -7,6 +7,7 @@ Invoice Match is a Streamlit app with one tool-calling agent. It helps an accoun
 - Run the app: `streamlit run app.py`
 - Run the tests: `python -m unittest discover -s tests`
 - Run the evaluation: `python eval/run_eval.py --fresh`. It uses about 120 API requests from a small daily quota, so ask before running it.
+- Score the saved answers again after a checker fix: `python eval/run_eval.py --rescore`. It makes no API requests.
 
 ## Rules
 
@@ -21,7 +22,7 @@ Invoice Match is a Streamlit app with one tool-calling agent. It helps an accoun
 
 ## When you change the agent
 
-A change to the system prompt, the tools or `MODELS` makes `eval/results.json` out of date. Say so, and run the evaluation again before reporting any score. Do not change questions or expected answers after seeing the results. If the checker rejects a correct answer, fix the checker and add a test for that case.
+A change to the system prompt, the tools or `MODELS` makes `eval/results.json` out of date. Say so, and run the evaluation again before reporting any score. Do not change questions or expected answers after seeing the results. If the checker rejects a correct answer, fix the checker, add a test for that case and for a wrong answer that must still fail, and rescore all models.
 
 ## Git
 

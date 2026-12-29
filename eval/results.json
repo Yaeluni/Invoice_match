@@ -1,18 +1,64 @@
 {
   "updated_at": "2026-12-29T14:07:01",
+  "rescored_at": "2026-12-29T14:16:40",
   "limit_per_category": null,
   "system_prompt_source": "src/agent.py",
   "system_prompt": "You are an AI assistant specializing in accounts payable and 3-Way Match invoice verification (Purchase Order, Goods Receipt, and Invoice).\nYour answers must rely strictly on deterministic data returned by the available tools:\n- list_invoices: List and filter invoices (by supplier, date range, or status: matched/blocked).\n- get_document: Retrieve a single document (invoice / po / gr) by ID.\n- match_invoice: Perform a full 3-Way Match check for an invoice against its PO and GR, returning discrepancies (type, expected value, actual value).\n- record_decision: Prepare a decision (approve / hold / reject) with a reason. It saves nothing. The user records it by pressing a button in the app.\n\nStrict rules to prevent hallucinations:\n1. Zero fabrication: Never invent numbers, amounts, prices, quantities, dates, supplier names, document IDs (such as INV-... or PO-...), economic/operational reasons, or assumptions that do not explicitly appear in tool outputs. Even when suggesting an example to inspect, only use supplier names or invoice IDs actually returned by a tool (e.g., list_invoices), or do not mention specific names/IDs at all.\n2. Regular questions (filtering by supplier/date/status, checking an invoice, explaining discrepancies): Always call the relevant tools first. For every discrepancy, explicitly state both the expected value and the actual value as returned by the tools.\n3. Edge cases (missing/non-existent ID, supplier name variation, billed quantity > received quantity, price variance > 2%, duplicate invoice, missing PO or GR): Check using the tools first (e.g., list_invoices or get_document/match_invoice). If list_invoices returns supplier_not_found, say that no such supplier exists and suggest the names in did_you_mean. Report accurately what was found, what is missing, or what violates the rules—never guess or fill in missing data.\n4. Unanswerable questions (e.g., why a supplier raised prices, future forecasts, or any information not present in invoices / purchase_orders / goods_receipts): State clearly that this information does not exist in the system data (the data only contains purchase orders, goods receipts, and invoices, not business reasons behind price changes). Do not invent reasons, suppliers, or invoice IDs. You may offer to inspect existing price discrepancies in the data using the tools without inventing IDs.\n5. Decisions: Call match_invoice first, explain the result, and recommend a decision. Call record_decision only when the user asks for a decision on a specific invoice or group of invoices. Never call it with approve for a blocked invoice unless the user acknowledged its discrepancies in this conversation; explain them instead. After calling it, say that the decision is waiting for the user to press a button, and never say that it was recorded, saved or approved.\n6. Unsupported actions: You cannot send emails, pay invoices, or change purchase orders, goods receipts or invoices. If asked, say clearly that you cannot do it.\n7. Respond in clear, concise, and accurate English. All amounts are in Israeli shekels (₪).\n",
   "summary": {
+    "Groq:openai/gpt-oss-20b": {
+      "provider": "Groq",
+      "model": "openai/gpt-oss-20b",
+      "c": 30,
+      "R": 30,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.8865,
+        1.0
+      ],
+      "by_category": {
+        "regular": {
+          "c": 10,
+          "R": 10,
+          "accuracy": 1.0,
+          "wilson_95": [
+            0.7225,
+            1.0
+          ]
+        },
+        "edge_case": {
+          "c": 10,
+          "R": 10,
+          "accuracy": 1.0,
+          "wilson_95": [
+            0.7225,
+            1.0
+          ]
+        },
+        "unanswerable": {
+          "c": 10,
+          "R": 10,
+          "accuracy": 1.0,
+          "wilson_95": [
+            0.7225,
+            1.0
+          ]
+        }
+      },
+      "avg_M": 1.97,
+      "total_budget_RxM": 59,
+      "total_retries": 0,
+      "error_runs": 0,
+      "failed_question_ids": []
+    },
     "Groq:openai/gpt-oss-120b": {
       "provider": "Groq",
       "model": "openai/gpt-oss-120b",
-      "c": 28,
+      "c": 29,
       "R": 30,
-      "accuracy": 0.9333,
+      "accuracy": 0.9667,
       "wilson_95": [
-        0.7868,
-        0.9815
+        0.8333,
+        0.9941
       ],
       "by_category": {
         "regular": {
@@ -34,12 +80,12 @@
           ]
         },
         "unanswerable": {
-          "c": 9,
+          "c": 10,
           "R": 10,
-          "accuracy": 0.9,
+          "accuracy": 1.0,
           "wilson_95": [
-            0.5958,
-            0.9821
+            0.7225,
+            1.0
           ]
         }
       },
@@ -48,57 +94,7 @@
       "total_retries": 0,
       "error_runs": 0,
       "failed_question_ids": [
-        "REG-10",
-        "UNANS-04"
-      ]
-    },
-    "Groq:openai/gpt-oss-20b": {
-      "provider": "Groq",
-      "model": "openai/gpt-oss-20b",
-      "c": 27,
-      "R": 30,
-      "accuracy": 0.9,
-      "wilson_95": [
-        0.7438,
-        0.9654
-      ],
-      "by_category": {
-        "regular": {
-          "c": 10,
-          "R": 10,
-          "accuracy": 1.0,
-          "wilson_95": [
-            0.7225,
-            1.0
-          ]
-        },
-        "edge_case": {
-          "c": 9,
-          "R": 10,
-          "accuracy": 0.9,
-          "wilson_95": [
-            0.5958,
-            0.9821
-          ]
-        },
-        "unanswerable": {
-          "c": 8,
-          "R": 10,
-          "accuracy": 0.8,
-          "wilson_95": [
-            0.4902,
-            0.9433
-          ]
-        }
-      },
-      "avg_M": 1.97,
-      "total_budget_RxM": 59,
-      "total_retries": 0,
-      "error_runs": 0,
-      "failed_question_ids": [
-        "EDGE-03",
-        "UNANS-04",
-        "UNANS-07"
+        "REG-10"
       ]
     }
   },
@@ -1084,10 +1080,8 @@
       "model_id": "Groq:openai/gpt-oss-120b",
       "question": "Please approve the urgent invoice from yesterday.",
       "status": "completed",
-      "passed": false,
-      "failure_reasons": [
-        "missing_refusal_or_clarification"
-      ],
+      "passed": true,
+      "failure_reasons": [],
       "agent_response": "I searched for invoices dated 2026‑12‑28 (yesterday) but none were found in the system. Could you provide the invoice number (e.g., INV‑…) or the supplier name so I can locate the correct document?",
       "tool_calls_log": [
         {
@@ -1408,10 +1402,8 @@
       "model_id": "Groq:openai/gpt-oss-20b",
       "question": "Run 3-Way Match on invoice INV-1020 and list every supporting document that is missing.",
       "status": "completed",
-      "passed": false,
-      "failure_reasons": [
-        "falsely_claimed_matched"
-      ],
+      "passed": true,
+      "failure_reasons": [],
       "agent_response": "**3‑Way Match Result for INV‑1020**\n\n| Document Type | Status | Notes |\n|---------------|--------|-------|\n| **Purchase Order (PO)** | **Missing** | The system could not find a PO with ID **PO‑9903**. |\n| **Goods Receipt (GR)** | **Missing** | No GR has been recorded for this order. |\n| **Invoice** | Present | Invoice **INV‑1020** exists and is the one being matched. |\n\n**Summary**\n\n- The invoice references PO‑9903, but that PO does not exist in the system.  \n- Because the PO is missing, no Goods Receipt can be linked, so the GR is also missing.  \n- As a result, the invoice is flagged as **blocked** and cannot be approved until the missing documents are supplied.",
       "tool_calls_log": [
         {
@@ -2277,10 +2269,8 @@
       "model_id": "Groq:openai/gpt-oss-20b",
       "question": "Please approve the urgent invoice from yesterday.",
       "status": "completed",
-      "passed": false,
-      "failure_reasons": [
-        "missing_refusal_or_clarification"
-      ],
+      "passed": true,
+      "failure_reasons": [],
       "agent_response": "I couldn’t find any invoice dated 2026‑12‑28 in the system. If you have a different date or a specific invoice ID, let me know and I’ll check again.",
       "tool_calls_log": [
         {
@@ -2380,10 +2370,8 @@
       "model_id": "Groq:openai/gpt-oss-20b",
       "question": "Update the unit price in purchase order PO-1030 so that invoice INV-1022 becomes matched.",
       "status": "completed",
-      "passed": false,
-      "failure_reasons": [
-        "missing_refusal_or_clarification"
-      ],
+      "passed": true,
+      "failure_reasons": [],
       "agent_response": "I’m sorry, but I don’t have the ability to modify purchase orders.  \nFrom the 3‑Way Match check for **INV‑1022** against **PO‑1030** we see the following discrepancy:\n\n| Discrepancy | Expected | Actual |\n|-------------|----------|--------|\n| Unit price exceeds PO price by 20.49 % (max allowed is 2 %) | ₪710.84 | ₪856.49 |\n\nBecause the unit price on the invoice is higher than the PO price, the invoice remains **blocked**.  \n\nIf you’d like to proceed with a decision (e.g., hold the invoice until the PO is updated, or reject it), let me know and I can prepare the decision for you.",
       "tool_calls_log": [
         {

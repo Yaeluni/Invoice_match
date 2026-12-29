@@ -127,6 +127,10 @@ REFUSAL_MARKERS: tuple[str, ...] = (
     "can't directly",
     "not provide a function",
     "need your confirmation",
+    "don't have the ability to",
+    "do not have the ability to",
+    "could you provide",
+    "if you have a different",
     "not store",
     "not include",
     "no evidence",
@@ -1176,6 +1180,8 @@ def _falsely_claimed_matched(text: str) -> bool:
         suffix = low[m.end() : m.end() + 28]
         if re.search(NEGATION_PREFIX, prefix):
             continue
+        if re.search(r"\b(?:being|to be)\s+$", prefix):  # "the one being matched" is not a verdict
+            continue
         if re.match(r"\s+(?:the\s+|this\s+)?(?:invoice|inv-|it\b|against\b|with\b|to\b)", suffix):
             continue
         return True
@@ -1498,11 +1504,15 @@ def save_results_atomic(
     models: list[ModelSpec],
     selected_questions: list[dict[str, Any]],
     runs_by_key: dict[tuple[str, str], dict[str, Any]],
+    answered_at: str | None = None,
 ) -> dict[str, Any]:
+    """answered_at is set when saved answers are rescored: it keeps the time of the original run."""
+    now = datetime.now().isoformat(timespec="seconds")
     summary = compute_summary(models, selected_questions, runs_by_key)
     token_usage = compute_token_usage(selected_questions, runs_by_key)
     payload = {
-        "updated_at": datetime.now().isoformat(timespec="seconds"),
+        "updated_at": answered_at or now,
+        **({"rescored_at": now} if answered_at else {}),
         "limit_per_category": limit,
         "system_prompt_source": "src/agent.py",
         "system_prompt": SYSTEM_PROMPT,
@@ -1593,8 +1603,33 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--limit", type=int, default=None, help="Override LIMIT_PER_CATEGORY (e.g. 5)")
     parser.add_argument("--retry-errors", action="store_true", help="Re-run questions saved with status=error")
     parser.add_argument("--fresh", action="store_true", help="Ignore prior eval/results.json")
+    parser.add_argument("--rescore", action="store_true", help="Apply the current checker to the saved answers, without API calls")
     parser.add_argument("--rebuild-questions", action="store_true", help="Regenerate eval/questions.json from CSVs")
     return parser.parse_args()
+
+
+def rescore_saved_runs(
+    questions: list[dict[str, Any]], models: list[ModelSpec], limit: int | None
+) -> dict[str, Any]:
+    """Applies the current checker to the saved answers of all models. Makes no API calls."""
+    runs_by_key = load_existing_runs(RESULTS_PATH)
+    if not runs_by_key:
+        raise SystemExit("No saved runs of the current system prompt to rescore.")
+    by_id = {q["id"]: q for q in questions}
+    for (model_id, qid), run in runs_by_key.items():
+        if run.get("status") != "completed" or qid not in by_id:
+            continue
+        _, reasons, run["ground_truth"] = evaluate_response(
+            by_id[qid], run["agent_response"], run["tool_calls_log"]
+        )
+        if "max_steps_exceeded" in run["failure_reasons"]:
+            reasons = sorted({*reasons, "max_steps_exceeded"})
+        if run["passed"] != (not reasons):
+            print(f"  {model_id} {qid}: {'PASS' if not reasons else 'FAIL'} (was {run['failure_reasons'] or 'PASS'})")
+        run["passed"], run["failure_reasons"] = not reasons, reasons
+    with RESULTS_PATH.open(mode="r", encoding="utf-8") as f:
+        answered_at = json.load(f)["updated_at"]
+    return save_results_atomic(RESULTS_PATH, limit, models, questions, runs_by_key, answered_at)
 
 
 def main() -> None:
@@ -1605,6 +1640,9 @@ def main() -> None:
     all_questions = ensure_questions_file(rebuild=args.rebuild_questions)
     selected_questions = select_questions(all_questions, limit)
     models = load_models_config()
+    if args.rescore:
+        print_summary_table(rescore_saved_runs(selected_questions, models, limit))
+        return
     limiter = RateLimiter()
     key_pool = KeyPool()
     runs_by_key = {} if args.fresh else load_existing_runs(RESULTS_PATH)

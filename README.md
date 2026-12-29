@@ -68,11 +68,23 @@ All data is synthetic. `python data/generate.py` creates it with a fixed seed, s
 ## Evaluation
 
 ```bash
-python eval/run_eval.py --fresh     # calls the API
-python -m unittest discover -s tests   # no API calls
+python eval/run_eval.py --fresh        # new run, calls the API
+python eval/run_eval.py --rescore      # scores the saved answers again, no API calls
+python -m unittest discover -s tests   # tests, no API calls
 ```
 
 The evaluation asks each model the same 30 questions: 10 regular, 10 edge cases, and 10 that the agent should refuse or ask about. Each question starts a new conversation. `is_correct` checks the answer in code against the output of the tools, and each model gets a 95% Wilson interval. A full run takes about 60 requests per model.
+
+Results of the run on 29 December 2026:
+
+| Model | Correct | 95% Wilson interval | Regular | Edge cases | No answer |
+| --- | --- | --- | --- | --- | --- |
+| gpt-oss-20b (default) | 30/30 | 88.6%-100% | 10/10 | 10/10 | 10/10 |
+| gpt-oss-120b | 29/30 | 83.3%-99.4% | 9/10 | 10/10 | 10/10 |
+
+The intervals overlap, so 30 questions are not enough to say that one model is more accurate. The one failure: gpt-oss-120b put the heading "Decision Recorded" above a decision that was still waiting for confirmation. Nothing had been saved.
+
+A review of all 60 answers found four correct ones that the checker had rejected. The checker was fixed, with a test for each kind of mistake, and the saved answers of both models were scored again with `--rescore`.
 
 Questions are in `eval/questions.json`, and every run with its tool calls is in `eval/results.json`.
 
