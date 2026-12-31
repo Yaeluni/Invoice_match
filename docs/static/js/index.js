@@ -39,10 +39,12 @@
     return;
   }
 
-  function showNote() {
-    video.hidden = true;
-    box.querySelector('.video-slot').hidden = false;
+  function showNote(missing) {
+    video.hidden = missing;
+    box.querySelector('.video-slot').hidden = !missing;
   }
-  video.querySelector('source').addEventListener('error', showNote);
-  if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) showNote();
+  // The browser can report "no source" for a moment before it starts to load, so a video that loads takes the note away.
+  video.querySelector('source').addEventListener('error', () => showNote(true));
+  video.addEventListener('loadedmetadata', () => showNote(false));
+  if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) showNote(true);
 })();
